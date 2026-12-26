@@ -94,7 +94,7 @@ export function ItemForm({ item, categories }: Props) {
   const specsError = errors.specs?.root?.message ?? errors.specs?.message;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} noValidate className="admin-editor grid min-w-0 gap-8">
       <Card>
         <CardHeader>
           <CardTitle>Informasi alat</CardTitle>
@@ -302,7 +302,7 @@ export function ItemForm({ item, categories }: Props) {
         <Button type="button" variant="outline" asChild>
           <Link href="/admin/alat">Batal</Link>
         </Button>
-        <Button type="submit" size="lg" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="min-h-11" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="animate-spin" aria-hidden="true" />}
           {item ? "Simpan Perubahan" : "Tambah Alat"}
         </Button>

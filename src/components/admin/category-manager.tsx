@@ -52,7 +52,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     <div className="grid gap-6">
       <PageHeader
         title="Kategori"
-        description="Kelompokkan alat supaya pelanggan mudah mencari di katalog."
+        description={`${categories.length} kategori untuk menata katalog alat.`}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus aria-hidden="true" />
@@ -79,16 +79,16 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
             <TableBody>
               {categories.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="pl-4 font-medium">{c.name}</TableCell>
+                  <TableCell className="max-w-56 pl-4 font-medium wrap-anywhere whitespace-normal">{c.name}</TableCell>
                   <TableCell className="text-muted-foreground">{c.slug}</TableCell>
                   <TableCell className="text-right tabular-nums">{c.itemCount}</TableCell>
                   <TableCell className="pr-4 text-right">
-                    <Button variant="ghost" size="icon-sm" onClick={() => setEditing(c)} aria-label={`Ubah ${c.name}`}>
+                    <Button variant="ghost" size="icon" onClick={() => setEditing(c)} aria-label={`Ubah ${c.name}`}>
                       <Pencil />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       onClick={() => setDeleting(c)}
                       aria-label={`Hapus ${c.name}`}
                       disabled={c.itemCount > 0}

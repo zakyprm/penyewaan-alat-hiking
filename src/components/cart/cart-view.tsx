@@ -34,7 +34,7 @@ export function CartView({ openHour, closeHour }: { openHour: number; closeHour:
 
   if (lines.length === 0) {
     return (
-      <div className="grid justify-items-center gap-3 rounded-xl bg-card px-4 py-16 text-center ring-1 ring-foreground/10">
+      <div className="grid justify-items-center gap-3 border-y px-4 py-16 text-center">
         <ShoppingBag className="size-10 text-muted-foreground" aria-hidden="true" />
         <p className="font-medium">Keranjang masih kosong</p>
         <p className="max-w-sm text-sm text-muted-foreground">Pilih alat dan waktu sewa di katalog, lalu tambahkan ke sini.</p>
@@ -95,8 +95,8 @@ function CartContent({ openHour, closeHour }: { openHour: number; closeHour: num
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="grid gap-4">
-        <section aria-labelledby="waktu-heading" className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-          <h2 id="waktu-heading" className="font-semibold">
+        <section aria-labelledby="waktu-heading" className="grid min-w-0 gap-4 border-t-2 border-primary pt-4">
+          <h2 id="waktu-heading" className="text-lg font-semibold">
             Waktu sewa untuk semua alat
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -144,9 +144,9 @@ function CartContent({ openHour, closeHour }: { openHour: number; closeHour: num
           </div>
         </section>
 
-        <section aria-labelledby="alat-heading" className="rounded-xl bg-card ring-1 ring-foreground/10">
+        <section aria-labelledby="alat-heading" className="border-y border-primary/30">
           <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-            <h2 id="alat-heading" className="font-semibold">
+            <h2 id="alat-heading" className="text-lg font-semibold">
               Alat ({cart.lines.length})
             </h2>
             <Button variant="ghost" size="sm" onClick={() => cart.clear()}>
@@ -174,8 +174,8 @@ function CartContent({ openHour, closeHour }: { openHour: number; closeHour: num
         </section>
       </div>
 
-      <aside aria-labelledby="ringkasan-heading" className="grid gap-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 lg:sticky lg:top-20">
-        <h2 id="ringkasan-heading" className="font-semibold">
+      <aside aria-labelledby="ringkasan-heading" className="grid gap-4 border-t-4 border-primary bg-secondary p-5 tabular-nums lg:sticky lg:top-20">
+        <h2 id="ringkasan-heading" className="text-lg font-semibold">
           Ringkasan
         </h2>
         {quote.isError && !draftError ? (

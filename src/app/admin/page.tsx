@@ -1,13 +1,12 @@
-import { AlertTriangle, Boxes, CalendarCheck, CalendarClock, TrendingUp } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toWibLocal } from "@/lib/datetime-local";
-import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import { dashboardQuerySchema } from "@/lib/validation/dashboard-query";
 import { defaultPeriod, getDashboard, type DashboardOrderRow } from "@/server/services/dashboard";
 import { requireAdminPage } from "@/server/session";
@@ -31,152 +30,129 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
   const period = query.from && query.to && query.to.getTime() > query.from.getTime() ? { from: query.from, to: query.to } : fallback;
   const data = await getDashboard(period);
 
+  const peak = Math.max(1, ...data.topItems.map((item) => item.timesRented));
+
   return (
-    <div className="grid gap-6">
-      <PageHeader title="Dashboard" description="Ringkasan kondisi toko." />
-
-      <form className="flex flex-wrap items-end gap-3" role="search">
-        <div className="grid gap-1.5">
-          <Label htmlFor="from">Dari</Label>
-          <Input id="from" name="from" type="datetime-local" defaultValue={toWibLocal(period.from)} className="bg-card" />
+    <div className="grid min-w-0 gap-10">
+      <section className="grid min-w-0 gap-5">
+        <PageHeader
+          title="Dashboard"
+          description={`${data.itemsCurrentlyRented} unit sedang disewa`}
+          actions={
+            <Button asChild className="min-h-11">
+              <Link href="/admin/pesanan/baru"><Plus aria-hidden="true" /> Sewa manual</Link>
+            </Button>
+          }
+        />
+        <div className="grid min-w-0 gap-6 xl:grid-cols-3">
+          <Agenda title="Terlambat" orders={data.lateOrders} dateField="endAt" empty="Tidak ada pesanan terlambat." urgent />
+          <Agenda title="Ambil hari ini" orders={data.pickupsToday} dateField="startAt" empty="Tidak ada jadwal pengambilan." />
+          <Agenda title="Kembali hari ini" orders={data.returnsToday} dateField="endAt" empty="Tidak ada jadwal pengembalian." />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="to">Sampai</Label>
-          <Input id="to" name="to" type="datetime-local" defaultValue={toWibLocal(period.to)} className="bg-card" />
-        </div>
-        <button type="submit" className="h-8 rounded-lg border border-input bg-card px-3 text-sm font-medium">
-          Terapkan
-        </button>
-        <Link href="/admin" className="text-sm text-muted-foreground underline-offset-2 hover:underline">
-          Reset ke 30 hari terakhir
-        </Link>
-      </form>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={TrendingUp} label="Pendapatan (sewa + denda)" value={formatRupiah(data.revenue.total)} hint={`Sewa ${formatRupiah(data.revenue.rental)} · Denda ${formatRupiah(data.revenue.fines)}`} />
-        <StatCard icon={Boxes} label="Unit sedang disewa" value={String(data.itemsCurrentlyRented)} />
-        <StatCard icon={CalendarClock} label="Ambil hari ini" value={String(data.pickupsToday.length)} />
-        <StatCard icon={CalendarCheck} label="Kembali hari ini" value={String(data.returnsToday.length)} />
-      </div>
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Semua pesanan</h2>
+        <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 xl:grid-cols-6">
+          {STATUS_ORDER.map((status) => (
+            <li key={status} className="bg-card">
+              <Link href={`/admin/pesanan?status=${status}`} className="flex h-full flex-col justify-between gap-2 p-3 text-sm hover:bg-secondary">
+                <span className="text-muted-foreground">{STATUS_LABEL[status]}</span>
+                <span className="flex items-center justify-between text-2xl font-semibold tabular-nums">
+                  {data.statusCounts[status] ?? 0}
+                  <ArrowRight className="size-4 text-primary" aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Pesanan per status</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-2">
-            {STATUS_ORDER.map((s) => (
-              <div key={s} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{STATUS_LABEL[s]}</span>
-                <span className="font-medium tabular-nums">{data.statusCounts[s] ?? 0}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>5 alat paling sering disewa</CardTitle>
-          </CardHeader>
-          <CardContent>
+      <section className="grid min-w-0 gap-5 border-t pt-6">
+        <h2 className="text-xl font-semibold">Laporan periode</h2>
+        <form className="flex flex-wrap items-end gap-3" role="search">
+          <div className="grid min-w-0 w-full gap-1.5 sm:w-auto">
+            <Label htmlFor="from">Dari (WIB)</Label>
+            <Input id="from" name="from" type="datetime-local" defaultValue={toWibLocal(period.from)} className="bg-card" />
+          </div>
+          <div className="grid min-w-0 w-full gap-1.5 sm:w-auto">
+            <Label htmlFor="to">Sampai (WIB)</Label>
+            <Input id="to" name="to" type="datetime-local" defaultValue={toWibLocal(period.to)} className="bg-card" />
+          </div>
+          <button type="submit" className="min-h-11 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 px-3 text-sm font-medium">
+            Terapkan
+          </button>
+          <Link href="/admin" className="text-sm text-muted-foreground underline-offset-2 hover:underline">
+            Kembali ke 30 hari terakhir
+          </Link>
+        </form>
+        <div className="grid min-w-0 gap-6 xl:grid-cols-[2fr_3fr]">
+          <div className="min-w-0 self-start bg-primary p-5 text-primary-foreground sm:p-6">
+            <h3 className="text-sm font-medium">Pendapatan sewa dan denda</h3>
+            <p className="mt-2 text-3xl font-semibold tracking-tight wrap-anywhere tabular-nums">{formatRupiah(data.revenue.total)}</p>
+            <dl className="mt-6 grid gap-2 border-t border-white/30 pt-4 text-sm tabular-nums">
+              <div className="flex flex-wrap justify-between gap-2"><dt>Sewa</dt><dd>{formatRupiah(data.revenue.rental)}</dd></div>
+              <div className="flex flex-wrap justify-between gap-2"><dt>Denda</dt><dd>{formatRupiah(data.revenue.fines)}</dd></div>
+            </dl>
+            <p className="mt-4 text-sm">Deposit tidak dihitung.</p>
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-semibold">5 alat paling sering disewa</h3>
             {data.topItems.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada data pada periode ini.</p>
+              <p className="mt-4 text-sm text-muted-foreground">Belum ada pesanan pada periode ini.</p>
             ) : (
-              <ol className="grid gap-2">
-                {data.topItems.map((item, i) => (
-                  <li key={item.itemId} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="flex items-center gap-2">
-                      <span className="grid size-5 place-items-center rounded-full bg-secondary text-xs font-medium">{i + 1}</span>
-                      {item.name}
-                    </span>
-                    <span className="text-muted-foreground tabular-nums">{item.timesRented} pesanan · {item.unitsRented} unit</span>
+              <ol className="mt-4 grid gap-4">
+                {data.topItems.map((item) => (
+                  <li key={item.itemId}>
+                    <div className="flex flex-wrap justify-between gap-x-4 text-sm">
+                      <span className="font-medium wrap-anywhere">{item.name}</span>
+                      <span className="text-muted-foreground tabular-nums">{item.timesRented} pesanan · {item.unitsRented} unit</span>
+                    </div>
+                    <div className="mt-2 h-1.5 bg-border" aria-hidden="true">
+                      <div className="h-full bg-primary" style={{ width: `${100 * item.timesRented / peak}%` }} />
+                    </div>
                   </li>
                 ))}
               </ol>
             )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <OrderListCard title="Ambil hari ini" orders={data.pickupsToday} emptyText="Tidak ada pengambilan hari ini." dateField="startAt" />
-        <OrderListCard title="Kembali hari ini" orders={data.returnsToday} emptyText="Tidak ada jatuh tempo hari ini." dateField="endAt" />
-        <Card>
-          <CardHeader className="flex items-center gap-2">
-            <AlertTriangle className="size-4 text-destructive" aria-hidden="true" />
-            <CardTitle>Pesanan terlambat</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {data.lateOrders.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Tidak ada pesanan terlambat.</p>
-            ) : (
-              <ul className="grid gap-2">
-                {data.lateOrders.map((o) => (
-                  <li key={o.id}>
-                    <Link href={`/admin/pesanan/${o.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-danger-muted px-2.5 py-1.5 text-sm hover:opacity-80">
-                      <span>
-                        <span className="font-medium">{o.code}</span> · {o.customerName}
-                      </span>
-                      <Badge className="bg-destructive text-white">{formatDate(o.endAt)}</Badge>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
 
-function StatCard({ icon: Icon, label, value, hint }: { icon: typeof TrendingUp; label: string; value: string; hint?: string }) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className="size-4" aria-hidden="true" />
-        {label}
-      </div>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-    </Card>
-  );
-}
-
-function OrderListCard({
-  title,
-  orders,
-  emptyText,
-  dateField,
-}: {
+function Agenda({ title, orders, dateField, empty, urgent }: {
   title: string;
   orders: DashboardOrderRow[];
-  emptyText: string;
   dateField: "startAt" | "endAt";
+  empty: string;
+  urgent?: boolean;
 }) {
+  const alert = urgent && orders.length > 0;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {orders.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{emptyText}</p>
-        ) : (
-          <ul className="grid gap-2">
-            {orders.map((o) => (
-              <li key={o.id}>
-                <Link href={`/admin/pesanan/${o.id}`} className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-muted">
-                  <span>
-                    <span className="font-medium">{o.code}</span> · {o.customerName}
-                  </span>
-                  <span className="text-muted-foreground">{formatDateTime(o[dateField])}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+    <section className={alert ? "min-w-0 border-t-2 border-destructive" : "min-w-0 border-t-2 border-primary"}>
+      <h2 className="flex items-center justify-between gap-2 py-3 font-semibold">
+        {title}
+        <span className={alert ? "text-xl text-destructive" : "text-xl text-primary"}>{orders.length}</span>
+      </h2>
+      {orders.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="divide-y border-y">
+          {orders.map((o) => (
+            <li key={o.id}>
+              <Link href={`/admin/pesanan/${o.id}`} className="block py-3 text-sm hover:bg-secondary">
+                <span className="block font-semibold wrap-anywhere">{o.customerName}</span>
+                <span className="flex flex-wrap justify-between gap-x-2 text-muted-foreground">
+                  <span>{o.code}</span>
+                  <span className={alert ? "text-destructive" : undefined}>{formatDateTime(o[dateField])}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

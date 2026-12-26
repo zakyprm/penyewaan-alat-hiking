@@ -16,12 +16,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireAdminPage();
 
   return (
-    <div className="flex min-h-dvh flex-1">
+    <div className="store-admin flex min-h-dvh flex-1">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r bg-sidebar p-4 lg:flex">
-        <Link href="/admin" className="flex items-center gap-2 px-3 font-semibold text-primary">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 overflow-y-auto border-r bg-sidebar px-4 py-6 lg:flex">
+        <Link href="/admin" className="flex items-center gap-2 px-3 font-serif text-xl font-bold text-primary">
           <Mountain className="size-5" aria-hidden="true" />
-          Admin Toko
+          Sewa Alat Hiking
         </Link>
         <AdminNav />
         <div className="mt-auto grid gap-1 border-t pt-4 text-sm">
@@ -38,12 +38,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Bar atas mobile */}
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-sidebar px-2 py-1 lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-sidebar px-3 py-3 lg:hidden">
           <AdminMobileNav />
           <span className="font-semibold text-primary">Admin Toko</span>
           <SignOutButton className="ml-auto" />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

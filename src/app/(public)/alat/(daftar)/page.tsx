@@ -59,13 +59,13 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
         </div>
       </aside>
 
-      <section aria-labelledby="katalog-heading" className="grid content-start gap-5">
+      <section aria-labelledby="katalog-heading" className="grid min-w-0 content-start gap-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 id="katalog-heading" className="text-2xl font-semibold tracking-tight">
+            <h1 id="katalog-heading" className="font-serif text-4xl font-bold tracking-tight wrap-anywhere">
               {categoryName ?? "Katalog alat"}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+            <p className="mt-1 wrap-anywhere text-sm text-muted-foreground" aria-live="polite">
               {result.total} alat{query.q ? ` untuk "${query.q}"` : ""}
             </p>
           </div>
@@ -102,7 +102,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
             </Button>
           </div>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
             {result.items.map((item) => (
               <li key={item.id} className="grid">
                 <ItemCard item={item} query={windowParams} />

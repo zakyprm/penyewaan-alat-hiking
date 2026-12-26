@@ -11,26 +11,26 @@ export function ItemCard({ item, query }: { item: CatalogItem; query?: string })
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group flex flex-col min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
-      <div className="relative aspect-4/3 bg-secondary">
+      <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-secondary">
         {item.image ? (
           <Image
             src={item.image}
             alt=""
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="object-cover motion-safe:transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
-          <CategoryIcon slug={item.categorySlug} className="absolute inset-0 m-auto size-12 text-primary/40" />
+          <CategoryIcon slug={item.categorySlug} className="absolute inset-0 m-auto size-14 stroke-1 text-primary/70" />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 pt-3">
         <p className="text-xs text-muted-foreground">{item.categoryName}</p>
-        <h3 className="leading-snug font-medium group-hover:underline">{item.name}</h3>
+        <h3 className="leading-snug font-semibold wrap-anywhere group-hover:underline">{item.name}</h3>
         <p className="mt-auto pt-2 text-sm">
-          <span className="font-semibold text-primary">{formatRupiah(item.pricePerDay)}</span>
+          <span className="text-base font-bold text-primary tabular-nums">{formatRupiah(item.pricePerDay)}</span>
           <span className="text-muted-foreground"> / hari</span>
         </p>
       </div>

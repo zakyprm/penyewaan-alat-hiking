@@ -9,7 +9,7 @@ export default async function CartPage() {
   const settings = await getSettings();
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Keranjang</h1>
+      <h1 className="font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl">Keranjang</h1>
       <CartView openHour={settings.openHour} closeHour={settings.closeHour} />
     </main>
   );

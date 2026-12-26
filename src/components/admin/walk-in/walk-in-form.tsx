@@ -128,9 +128,9 @@ export function WalkInForm({ categories, settings }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-6">
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Pelanggan</legend>
+    <form onSubmit={handleSubmit} noValidate className="grid min-w-0 gap-8">
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Pelanggan</legend>
         <CustomerPicker
           value={customer}
           onChange={setCustomer}
@@ -138,8 +138,8 @@ export function WalkInForm({ categories, settings }: Props) {
         />
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Alat</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Alat</legend>
         <ItemPicker categories={categories} onAdd={addItem} excludeIds={lines.map((l) => l.item.id)} />
 
         {lines.length > 0 && (
@@ -171,8 +171,8 @@ export function WalkInForm({ categories, settings }: Props) {
         )}
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Waktu sewa</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Waktu sewa</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor={`${ids}-start`}>Ambil</Label>
@@ -186,8 +186,8 @@ export function WalkInForm({ categories, settings }: Props) {
         {windowError && <p className="text-sm text-destructive">{windowError}</p>}
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Jaminan</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Jaminan</legend>
         <RadioGroup value={guaranteeType} onValueChange={(v) => setGuaranteeType(v as GuaranteeType)} className="grid gap-2 sm:grid-cols-2">
           {options.map((o) => (
             <Label
@@ -209,8 +209,8 @@ export function WalkInForm({ categories, settings }: Props) {
         </RadioGroup>
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Pembayaran</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Pembayaran</legend>
         <RadioGroup value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as PaymentMethod)} className="grid gap-2 sm:grid-cols-2">
           <Label htmlFor={`${ids}-m-toko`} className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 font-normal has-data-[state=checked]:border-primary has-data-[state=checked]:bg-secondary">
             <RadioGroupItem id={`${ids}-m-toko`} value="BAYAR_DI_TOKO" />
@@ -257,7 +257,7 @@ export function WalkInForm({ categories, settings }: Props) {
       </div>
 
       {priced && (
-        <div className="grid gap-1 rounded-xl bg-secondary p-4 text-sm">
+        <div className="grid gap-1 border-l-4 border-primary bg-secondary p-5 tabular-nums text-sm">
           <div className="flex justify-between">
             <span>Biaya sewa ({days} hari)</span>
             <span className="font-semibold tabular-nums">{formatRupiah(priced.rentalSubtotal)}</span>
