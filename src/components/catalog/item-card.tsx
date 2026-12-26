@@ -23,7 +23,7 @@ export function ItemCard({ item, query }: { item: CatalogItem; query?: string })
             className="object-cover motion-safe:transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
-          <GearPlate name={item.name} slug={item.categorySlug} />
+          <GearPlate name={item.name} slug={item.categorySlug} labelSample />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 pt-3">

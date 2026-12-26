@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { sampleGearPhoto } from "@/lib/sample-gear-photos";
 import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 
 export function ItemGallery({ images: sources, name, categorySlug }: { images: string[]; name: string; categorySlug: string }) {
@@ -13,7 +14,7 @@ export function ItemGallery({ images: sources, name, categorySlug }: { images: s
     return (
       <div className="relative aspect-4/3 overflow-hidden rounded-md bg-secondary">
         <GearPlate name={name} slug={categorySlug} />
-        <span className="absolute right-2 bottom-2 text-xs text-muted-foreground">Ilustrasi</span>
+        <span className="absolute right-2 bottom-2 rounded-sm bg-background/90 px-2 py-1 text-xs text-foreground">{sampleGearPhoto(name) ? "Foto contoh — tampilan alat dapat berbeda" : "Ilustrasi"}</span>
       </div>
     );
   }

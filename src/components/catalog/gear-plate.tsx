@@ -1,12 +1,14 @@
+import Image from "next/image";
+import { sampleGearPhoto } from "@/lib/sample-gear-photos";
 import { CategoryIcon } from "./category-icon";
 
 export function isSampleImage(src: string) {
   return /^https:\/\/placehold\.co\//i.test(src);
 }
 
-// Line drawings for the sample inventory only. Uploaded photos always take precedence.
+// Fallback drawings for inventory without a reference or uploaded photo.
 const plates: [RegExp, string, string, string][] = [
-  [/tenda/i, "M15 90 56 29 107 39 145 92 71 101Z", "M56 29 71 101 15 90ZM25 91 56 29 54 96Z", "M7 98 56 29 97 97M107 39l46 59M20 91l51 10 74-9"],
+  [/^tenda\b/i, "M15 90 56 29 107 39 145 92 71 101Z", "M56 29 71 101 15 90ZM25 91 56 29 54 96Z", "M7 98 56 29 97 97M107 39l46 59M20 91l51 10 74-9"],
   [/carrier/i, "M56 36Q48 26 58 20L100 17Q115 19 111 39L114 88Q113 103 97 104H62Q49 103 49 90Z", "M49 55 63 53 64 91 47 89ZM68 50H100V89H68ZM51 32Q80 44 112 32L110 23Q105 15 56 21Z", "M71 20Q79 5 91 18M69 36V55M99 36V55M68 61H100M69 96H102M51 73H63M77 67H91"],
   [/sepatu/i, "M31 38 60 29 74 49 112 71Q137 72 137 91L107 97 28 93 25 75Z", "M28 75 56 65 86 87 26 85ZM99 86Q103 68 116 72 137 74 137 86ZM31 38 60 29 65 37 32 49Z", "M26 85Q120 91 137 85M39 92v-6M52 93v-6M106 96v-7M118 95v-6M55 55l18-8M65 61l17-8M76 67l15-8M86 73l14-8"],
   [/sleeping/i, "M46 86 83 25Q96 6 114 20 129 30 118 48L74 105Q60 114 46 98Z", "M88 30Q105 9 115 31 110 55 88 30ZM46 86Q63 98 80 96L72 106Q46 112 46 86Z", "M80 31Q91 51 117 49M72 43Q84 62 108 60M64 57Q80 74 98 73M55 72Q72 84 89 85M109 49 73 96"],
@@ -18,7 +20,18 @@ const plates: [RegExp, string, string, string][] = [
   [/nesting/i, "M33 44Q80 27 121 44L115 88Q76 105 39 88Z", "M33 44Q80 27 121 44 77 62 33 44ZM36 60Q82 76 119 60L117 74Q75 89 38 74Z", "M121 50H144V66H119M34 50H16V66H36M45 41Q77 49 108 41"],
 ];
 
-export function GearPlate({ name, slug = "" }: { name: string; slug?: string }) {
+export function GearPlate({ name, slug = "", labelSample = false }: { name: string; slug?: string; labelSample?: boolean }) {
+  const sample = sampleGearPhoto(name);
+  if (sample) {
+    return (
+      <>
+        <Image src={sample} alt="" fill unoptimized className="object-cover" />
+        {labelSample && (
+          <span className="absolute bottom-2 right-2 rounded-sm bg-background/90 px-1.5 py-0.5 text-[10px] text-foreground">Foto contoh</span>
+        )}
+      </>
+    );
+  }
   const plate = plates.find(([pattern]) => pattern.test(name));
   if (!plate) return <CategoryIcon slug={slug} className="absolute inset-0 m-auto size-1/3 text-primary" />;
   const [, outline, panels, seams] = plate;
