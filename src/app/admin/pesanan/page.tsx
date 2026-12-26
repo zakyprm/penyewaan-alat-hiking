@@ -33,13 +33,13 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Pesanan" description="Kelola pesanan online dan walk-in." />
+      <PageHeader title="Pesanan" description="Cari pesanan online dan sewa langsung di toko." actions={<Link className="font-medium text-primary underline underline-offset-4" href="/admin/pesanan/baru">Buat sewa manual</Link>} />
 
-      <form className="flex flex-wrap gap-2" role="search">
+      <form className="flex w-full flex-wrap items-center gap-2" role="search">
         <label htmlFor="q" className="sr-only">
           Cari kode, nama, atau nomor HP
         </label>
-        <Input id="q" name="q" type="search" placeholder="Cari kode, nama, atau nomor HP" defaultValue={query.q} className="w-64 bg-card" />
+        <Input id="q" name="q" type="search" placeholder="Cari kode, nama, atau nomor HP" defaultValue={query.q} className="min-w-0 basis-full bg-card sm:max-w-md sm:flex-1 sm:basis-56" />
 
         <label htmlFor="status" className="sr-only">
           Status
@@ -81,6 +81,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           <Search className="size-4" aria-hidden="true" />
           Cari
         </button>
+        <Link href="/admin/pesanan" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-primary hover:underline">Hapus filter</Link>
       </form>
 
       <Card className="py-0">

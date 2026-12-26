@@ -28,7 +28,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
       />
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="py-1">
           <OrderTimeline status={order.status} paymentMethod={order.paymentMethod} />
         </CardContent>
       </Card>
@@ -40,13 +40,13 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="grid gap-6 lg:col-span-2">
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-6 xl:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>Pelanggan</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-1 text-sm">
+            <CardContent className="grid gap-1 text-sm wrap-anywhere">
               <p className="font-medium">{order.customerName}</p>
               <p className="text-muted-foreground">{order.customerPhone}</p>
               {order.customer && <p className="text-muted-foreground">Akun: {order.customer.email}</p>}

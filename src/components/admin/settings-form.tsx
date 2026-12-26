@@ -39,7 +39,7 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6">
+    <form onSubmit={onSubmit} noValidate className="admin-editor grid min-w-0 gap-8">
       <Card>
         <CardHeader>
           <CardTitle>Keterlambatan &amp; denda</CardTitle>
@@ -167,7 +167,7 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
       </Card>
 
       <div className="flex justify-end">
-        <Button type="submit" size="lg" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="min-h-11" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="animate-spin" aria-hidden="true" />}
           Simpan Pengaturan
         </Button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, Mountain } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -17,7 +18,7 @@ export function AdminMobileNav() {
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="bg-sidebar p-4">
+      <SheetContent side="left" className="overflow-y-auto bg-sidebar p-5">
         <SheetHeader className="p-0">
           <SheetTitle className="flex items-center gap-2 text-primary">
             <Mountain className="size-5" aria-hidden="true" />
@@ -25,6 +26,9 @@ export function AdminMobileNav() {
           </SheetTitle>
         </SheetHeader>
         <AdminNav onNavigate={() => setOpen(false)} />
+        <Link href="/" onClick={() => setOpen(false)} className="border-t px-3 py-4 text-sm font-medium text-primary">
+          Lihat situs
+        </Link>
       </SheetContent>
     </Sheet>
   );

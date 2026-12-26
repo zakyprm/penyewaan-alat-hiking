@@ -44,7 +44,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{order.code}</h1>
+          <h1 className="font-mono text-2xl font-bold tracking-tight text-primary wrap-anywhere">{order.code}</h1>
           <p className="text-sm text-muted-foreground">Dibuat {formatDateTime(order.createdAt)}</p>
         </div>
         {order.canCancel && (
@@ -55,7 +55,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
         )}
       </div>
 
-      <div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="border-y border-primary/30 py-5">
         <OrderTimeline status={order.status} paymentMethod={order.paymentMethod} />
       </div>
 
@@ -86,7 +86,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
         </p>
       )}
 
-      <section aria-labelledby="alat-heading" className="rounded-xl bg-card ring-1 ring-foreground/10">
+      <section aria-labelledby="alat-heading" className="border-y bg-card">
         <h2 id="alat-heading" className="border-b px-4 py-3 font-semibold">
           Alat
         </h2>
@@ -112,7 +112,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
         </ul>
       </section>
 
-      <section aria-labelledby="rincian-heading" className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <section aria-labelledby="rincian-heading" className="grid gap-3 border-t-4 border-primary bg-secondary p-5 tabular-nums">
         <h2 id="rincian-heading" className="font-semibold">
           Rincian
         </h2>
@@ -129,7 +129,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
         </dl>
       </section>
 
-      <section aria-labelledby="jaminan-heading" className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <section aria-labelledby="jaminan-heading" className="grid gap-3 border-t pt-5">
         <h2 id="jaminan-heading" className="font-semibold">
           Jaminan &amp; pembayaran
         </h2>

@@ -136,3 +136,93 @@
     @apply font-sans;
   }
 }
+
+/* Keep the storefront's warm palette, with denser controls for staff. */
+.store-admin,
+.account-entry {
+  --radius: 0.375rem;
+  --input: #89988f;
+}
+
+.store-admin main {
+  overflow-wrap: anywhere;
+}
+
+.store-admin [data-slot="card"] {
+  min-width: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.store-admin [data-slot="card-title"] {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.store-admin [data-slot="table-header"] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.store-admin :is(th, td) {
+  height: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.store-admin [data-slot="table-container"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.store-admin form[role="search"] :is(input:not([type="hidden"]), select, button) {
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+.store-admin form[role="search"] button[type="submit"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.store-admin form[role="search"] button[type="submit"]:hover {
+  background-color: var(--secondary-foreground);
+}
+
+.store-admin .admin-editor > [data-slot="card"],
+.account-entry [data-slot="card"] {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  padding-block: 0;
+}
+
+.store-admin .admin-editor > [data-slot="card"] {
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding-top: 1.25rem;
+}
+
+.store-admin .admin-editor > [data-slot="card"]:first-child {
+  border: 0;
+  padding-top: 0;
+}
+
+.store-admin .admin-editor > [data-slot="card"] > :is([data-slot="card-header"], [data-slot="card-content"]),
+.account-entry :is([data-slot="card-header"], [data-slot="card-content"]) {
+  padding-inline: 0;
+}
+
+.account-entry :is(input, button),
+.admin-editor input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]) {
+  min-height: 2.75rem;
+}
+
+.account-entry [data-slot="card-header"] {
+  gap: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .store-admin form[role="search"] select {
+    flex: 1 1 10rem;
+  }
+}

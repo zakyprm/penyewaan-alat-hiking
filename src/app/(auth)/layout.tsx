@@ -3,9 +3,9 @@ import Link from "next/link";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2 font-semibold text-primary">
+    <main className="account-entry mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10">
+      <div className="w-full">
+        <Link href="/" className="mb-7 flex items-center gap-2 border-b border-primary/40 pb-5 font-serif text-xl font-bold text-primary">
           <Mountain className="size-5" aria-hidden="true" />
           Sewa Alat Hiking
         </Link>

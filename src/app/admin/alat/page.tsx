@@ -54,15 +54,15 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Filter status" className="flex gap-1 rounded-lg bg-muted p-1">
+        <nav aria-label="Filter status" className="flex flex-wrap gap-x-3 border-b">
           {TABS.map((tab) => (
             <Link
               key={tab.value}
               href={hrefFor(tab.value)}
               aria-current={query.status === tab.value ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1 text-sm font-medium",
-                query.status === tab.value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                "border-b-2 px-1 py-3 text-sm font-medium",
+                query.status === tab.value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
@@ -71,7 +71,7 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
         </nav>
 
         {/* Form GET biasa: filter tetap jalan tanpa JavaScript */}
-        <form className="flex flex-wrap gap-2" role="search">
+        <form className="flex w-full flex-wrap items-center gap-2" role="search">
           {query.status !== "semua" && <input type="hidden" name="status" value={query.status} />}
           <label htmlFor="kategori" className="sr-only">
             Kategori
@@ -92,11 +92,12 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
           <label htmlFor="q" className="sr-only">
             Cari alat
           </label>
-          <Input id="q" name="q" type="search" placeholder="Cari nama alat" defaultValue={query.q} className="w-48 bg-card" />
-          <Button type="submit" variant="outline">
+          <Input id="q" name="q" type="search" placeholder="Cari nama alat" defaultValue={query.q} className="min-w-0 basis-full bg-card sm:max-w-md sm:flex-1 sm:basis-56" />
+          <Button type="submit">
             <Search aria-hidden="true" />
             Cari
           </Button>
+            <Link href="/admin/alat" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-primary hover:underline">Hapus filter</Link>
         </form>
       </div>
 

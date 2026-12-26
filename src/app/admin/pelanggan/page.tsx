@@ -22,15 +22,16 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
     <div className="grid gap-6">
       <PageHeader title="Pelanggan" description="Daftar pelanggan yang sudah mendaftar akun." />
 
-      <form className="flex gap-2" role="search">
+      <form className="flex w-full flex-wrap items-center gap-2" role="search">
         <label htmlFor="q" className="sr-only">
           Cari nama, email, atau nomor HP
         </label>
-        <Input id="q" name="q" type="search" placeholder="Cari nama, email, atau nomor HP" defaultValue={query} className="w-72 bg-card" />
+        <Input id="q" name="q" type="search" placeholder="Cari nama, email, atau nomor HP" defaultValue={query} className="min-w-0 basis-full bg-card sm:max-w-md sm:flex-1 sm:basis-56" />
         <button type="submit" className="flex h-8 items-center gap-1.5 rounded-lg border border-input bg-card px-3 text-sm font-medium">
           <Search className="size-4" aria-hidden="true" />
           Cari
         </button>
+        <Link href="/admin/pelanggan" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-primary hover:underline">Hapus filter</Link>
       </form>
 
       <Card className="py-0">

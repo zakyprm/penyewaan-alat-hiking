@@ -121,7 +121,19 @@ function CheckoutFormReady({ defaultName, defaultPhone, midtransEnabled }: Props
     }
   });
 
-  if (!payload) return null;
+  if (!payload || cart.lines.length === 0) {
+    if (redirecting || isSubmitting) return <p role="status">Memproses pesanan…</p>;
+    return (
+      <div className="grid justify-items-start gap-4 border-t py-6">
+        <p>{cart.lines.length ? "Lengkapi waktu ambil dan kembali di keranjang." : "Keranjangmu masih kosong."}</p>
+        <Button asChild>
+          <a href={cart.lines.length ? "/keranjang" : "/alat"}>
+            {cart.lines.length ? "Atur waktu sewa" : "Pilih alat"}
+          </a>
+        </Button>
+      </div>
+    );
+  }
   if (quote.isError) {
     return (
       <p className="rounded-lg bg-danger-muted px-4 py-3 text-sm text-destructive">
@@ -154,8 +166,8 @@ function CheckoutFormReady({ defaultName, defaultPhone, midtransEnabled }: Props
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Data penyewa</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Data penyewa</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id={`${ids}-name`} label="Nama lengkap" error={errors.customerName?.message} {...register("customerName")} />
           <FormField
@@ -169,8 +181,8 @@ function CheckoutFormReady({ defaultName, defaultPhone, midtransEnabled }: Props
         </div>
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Jaminan</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Jaminan</legend>
         <p className="text-sm text-muted-foreground">Total deposit: {formatRupiah(data.depositTotal)}, dikembalikan setelah alat kembali.</p>
         <Controller
           control={control}
@@ -201,8 +213,8 @@ function CheckoutFormReady({ defaultName, defaultPhone, midtransEnabled }: Props
         {errors.guaranteeType && <p className="text-sm text-destructive">{errors.guaranteeType.message}</p>}
       </fieldset>
 
-      <fieldset className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <legend className="mb-1 font-semibold">Metode pembayaran</legend>
+      <fieldset className="grid min-w-0 gap-4 border-t border-primary/40 pt-3">
+        <legend className="pr-4 text-lg font-semibold text-primary">Metode pembayaran</legend>
         <Controller
           control={control}
           name="paymentMethod"
@@ -294,7 +306,7 @@ export function CheckoutSummary() {
   if (cart.lines.length === 0) return null;
 
   return (
-    <aside aria-labelledby="ringkasan-checkout" className="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+    <aside aria-labelledby="ringkasan-checkout" className="grid gap-4 border-t-4 border-primary bg-secondary p-5 tabular-nums">
       <h2 id="ringkasan-checkout" className="font-semibold">
         Alat yang disewa
       </h2>
@@ -303,10 +315,10 @@ export function CheckoutSummary() {
           {formatDateTime(cart.startAt)} – {formatDateTime(cart.endAt)}
         </p>
       )}
-      <ul className="grid gap-1 text-sm">
+      <ul className="grid divide-y divide-primary/20 text-sm">
         {cart.lines.map((l) => (
-          <li key={l.itemId} className="flex justify-between gap-2">
-            <span className="text-muted-foreground">
+          <li key={l.itemId} className="flex flex-wrap justify-between gap-2 py-3">
+            <span className="wrap-anywhere">
               {l.name} × {l.quantity}
             </span>
             <span>{formatRupiah(l.pricePerDay * l.quantity)} / hari</span>

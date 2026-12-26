@@ -28,12 +28,12 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Kontak</p>
-          <p className="font-medium">{customer.email}</p>
+          <p className="font-medium wrap-anywhere">{customer.email}</p>
           {customer.phone && <p className="text-sm text-muted-foreground">{customer.phone}</p>}
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Total denda sepanjang riwayat</p>
-          <p className={`text-lg font-semibold ${customer.totalFines > 0 ? "text-destructive" : ""}`}>{formatRupiah(customer.totalFines)}</p>
+          <p className={`text-2xl font-semibold tabular-nums ${customer.totalFines > 0 ? "text-destructive" : ""}`}>{formatRupiah(customer.totalFines)}</p>
         </Card>
       </div>
 

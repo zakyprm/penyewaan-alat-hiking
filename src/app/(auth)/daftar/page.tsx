@@ -17,7 +17,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/daftar">)
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1 className="text-xl font-semibold">Buat akun</h1>
+          <h1 className="font-serif text-4xl font-bold tracking-tight text-primary">Buat akun</h1>
         </CardTitle>
         <CardDescription>Gratis, cukup sekali untuk semua penyewaan.</CardDescription>
       </CardHeader>

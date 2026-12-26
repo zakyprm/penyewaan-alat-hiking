@@ -14,11 +14,11 @@ export default function CatalogLoading() {
         ))}
       </div>
       <div className="grid content-start gap-5">
-        <Skeleton className="h-8 w-48" />
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <Skeleton className="h-10 w-48" />
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <li key={i} className="grid gap-2">
-              <Skeleton className="aspect-4/3 w-full rounded-xl" />
+              <Skeleton className="aspect-4/3 w-full rounded-sm" />
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-4 w-1/2" />
             </li>

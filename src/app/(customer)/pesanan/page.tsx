@@ -15,10 +15,10 @@ export default async function MyOrdersPage() {
 
   return (
     <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Pesanan Saya</h1>
+      <h1 className="font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl">Pesanan saya</h1>
 
       {orders.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-xl bg-card px-4 py-16 text-center ring-1 ring-foreground/10">
+        <div className="grid justify-items-center gap-3 border-y px-4 py-16 text-center">
           <PackageSearch className="size-10 text-muted-foreground" aria-hidden="true" />
           <p className="font-medium">Belum ada pesanan</p>
           <Button asChild>
@@ -26,19 +26,19 @@ export default async function MyOrdersPage() {
           </Button>
         </div>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid divide-y border-y">
           {orders.map((o) => (
             <li key={o.code}>
               <Link
                 href={`/pesanan/${o.code}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:bg-secondary/60"
+                className="flex flex-wrap items-center justify-between gap-3 px-2 py-5 transition-colors hover:bg-secondary/60"
               >
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-medium">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
                     {o.code}
                     <OrderStatusBadge status={o.status} />
                   </p>
-                  <p className="mt-1 truncate text-sm text-muted-foreground">{o.itemSummary}</p>
+                  <p className="mt-1 line-clamp-2 wrap-anywhere text-sm text-muted-foreground">{o.itemSummary}</p>
                   <p className="text-sm text-muted-foreground">
                     {formatDate(o.startAt)} – {formatDate(o.endAt)}
                   </p>

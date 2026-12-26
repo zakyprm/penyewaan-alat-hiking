@@ -18,7 +18,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1 className="text-xl font-semibold">Masuk</h1>
+          <h1 className="font-serif text-4xl font-bold tracking-tight text-primary">Masuk</h1>
         </CardTitle>
         <CardDescription>
           {next === "/checkout" ? "Masuk dulu untuk melanjutkan pesanan." : "Masuk untuk menyewa dan melihat pesananmu."}
