@@ -4,9 +4,40 @@
 
 Aplikasi web penyewaan perlengkapan hiking untuk satu toko yang menghubungkan katalog pelanggan dengan operasional admin. Pelanggan dapat mencari alat, mengecek stok pada tanggal sewa, dan membuat pesanan. Admin dapat mengelola inventaris, transaksi sewa, pengambilan, pengembalian, denda, serta jaminan.
 
-**[Lihat demo web](https://penyewaan-alat-hiking.vercel.app/)** · [Arsitektur](#arsitektur) · [Hasil pengujian](#pengujian-dan-validasi) · [Setup lokal](#setup-lokal)
+**[Lihat demo web](https://penyewaan-alat-hiking.vercel.app/)** · [Screenshot](#screenshot-hasil-redesign) · [Arsitektur](#arsitektur) · [Hasil pengujian](#pengujian-dan-validasi) · [Setup lokal](#setup-lokal)
 
 Demo publik di Vercel menggunakan inventaris contoh. Istilah Production merujuk pada lingkungan deployment utama. Aplikasi masih merupakan proyek demonstrasi teknis dan tidak ditujukan untuk menerima transaksi komersial nyata. Foto referensi dan data simulasi tidak merepresentasikan stok toko sungguhan. Akses admin tidak dipublikasikan. Untuk mencoba alur admin, jalankan proyek secara lokal dengan akun seed milik sendiri.
+
+## Screenshot hasil redesign
+
+Tampilan aktual aplikasi pada 27 Desember 2026, dengan desain responsif, tipografi editorial dan palet hijau hutan.
+
+### Katalog pelanggan — desktop
+
+![Katalog alat desktop dengan filter tanggal, kategori, harga, serta foto inventaris contoh](docs/screenshots/katalog-desktop.jpg)
+
+### Dashboard admin — desktop
+
+![Dashboard admin desktop dengan navigasi sidebar, ringkasan status pesanan, pendapatan simulasi dan alat terpopuler](docs/screenshots/admin-desktop.jpg)
+
+### Tampilan mobile
+
+<table>
+  <thead>
+    <tr>
+      <th>Katalog pelanggan</th>
+      <th>Dashboard admin</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" valign="top"><img src="docs/screenshots/katalog-mobile.jpg" width="290" alt="Katalog pelanggan mobile: grid dua kolom, harga sewa, dan tombol filter"></td>
+      <td align="center" valign="top"><img src="docs/screenshots/admin-mobile.jpg" width="290" alt="Dashboard admin mobile: ringkasan pesanan dan laporan periode dalam tata letak satu kolom"></td>
+    </tr>
+  </tbody>
+</table>
+
+*Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka pendapatan di screenshot bukan omzet bisnis nyata. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
 
 ## Latar belakang
 
