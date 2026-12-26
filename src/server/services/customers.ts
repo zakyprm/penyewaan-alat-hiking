@@ -68,6 +68,7 @@ export async function listCustomers(q = ""): Promise<CustomerSummary[]> {
 export const searchCustomers = listCustomers;
 
 export interface CustomerOrderSummary {
+  id: string;
   code: string;
   status: OrderStatus;
   startAt: Date;
@@ -99,6 +100,7 @@ export async function getCustomerDetail(id: string): Promise<CustomerDetail> {
       orders: {
         orderBy: { createdAt: "desc" },
         select: {
+          id: true,
           code: true,
           status: true,
           startAt: true,
@@ -113,6 +115,7 @@ export async function getCustomerDetail(id: string): Promise<CustomerDetail> {
   if (!user) throw new DomainError("TIDAK_DITEMUKAN", "Pelanggan tidak ditemukan.");
 
   const orders = user.orders.map((o) => ({
+    id: o.id,
     code: o.code,
     status: o.status,
     startAt: o.startAt,

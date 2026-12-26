@@ -1,4 +1,5 @@
 import { Ban } from "lucide-react";
+import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { GuaranteeStatusBadge, OrderStatusBadge, PaymentStatusBadge } from "@/components/order/status-badge";
 import { OrderTimeline } from "@/components/order/order-timeline";
@@ -47,7 +48,11 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
               <CardTitle>Pelanggan</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-1 text-sm wrap-anywhere">
-              <p className="font-medium">{order.customerName}</p>
+              {order.customer ? (
+                <Link className="w-fit font-semibold text-primary underline underline-offset-4" href={`/admin/pelanggan/${order.customer.id}`}>
+                  {order.customerName}
+                </Link>
+              ) : <p className="font-medium">{order.customerName}</p>}
               <p className="text-muted-foreground">{order.customerPhone}</p>
               {order.customer && <p className="text-muted-foreground">Akun: {order.customer.email}</p>}
               {!order.customer && <p className="text-muted-foreground">Tamu (walk-in tanpa akun)</p>}
@@ -59,9 +64,13 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
               <CardTitle>Alat</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3">
+              <dl className="grid gap-3 border-b pb-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-muted-foreground">Waktu ambil</dt><dd className="font-medium">{formatDateTime(order.startAt)}</dd></div>
+                <div><dt className="text-muted-foreground">Batas pengembalian</dt><dd className="font-medium">{formatDateTime(order.endAt)}</dd></div>
+              </dl>
               <ul className="divide-y">
                 {order.items.map((i) => (
-                  <li key={i.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <li key={i.id} className="grid gap-1 py-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
                     <div>
                       <p className="font-medium">{i.itemName}</p>
                       <p className="text-muted-foreground">
@@ -73,8 +82,6 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
                 ))}
               </ul>
               <dl className="grid gap-1 border-t pt-3 text-sm">
-                <Row label="Waktu ambil" value={formatDateTime(order.startAt)} />
-                <Row label="Jatuh tempo kembali" value={formatDateTime(order.endAt)} />
                 <Row label="Biaya sewa" value={formatRupiah(order.rentalSubtotal)} />
                 {order.depositTotal > 0 && <Row label="Deposit jaminan" value={formatRupiah(order.depositTotal)} />}
                 {order.charges.map((c) => (
@@ -100,7 +107,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
           {order.status === "DIKEMBALIKAN" && <SettlementPanel order={order} />}
 
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Pembayaran</CardTitle>
               <PaymentForm orderId={order.id} defaultPurpose={order.rentalPaid ? "DENDA" : "SEWA_DAN_DEPOSIT"} />
             </CardHeader>
@@ -145,7 +152,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
 
 function Row({ label, value, strong, destructive }: { label: string; value: string; strong?: boolean; destructive?: boolean }) {
   return (
-    <div className="flex justify-between gap-3">
+    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className={strong ? "font-semibold tabular-nums" : destructive ? "text-destructive tabular-nums" : "tabular-nums"}>{value}</dd>
     </div>
