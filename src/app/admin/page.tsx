@@ -44,21 +44,25 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
             </Button>
           }
         />
-        <div className="grid min-w-0 gap-6 xl:grid-cols-3">
-          <Agenda title="Terlambat" orders={data.lateOrders} dateField="endAt" empty="Tidak ada pesanan terlambat." urgent />
-          <Agenda title="Ambil hari ini" orders={data.pickupsToday} dateField="startAt" empty="Tidak ada jadwal pengambilan." />
-          <Agenda title="Kembali hari ini" orders={data.returnsToday} dateField="endAt" empty="Tidak ada jadwal pengembalian." />
-        </div>
+        {!data.lateOrders.length && !data.pickupsToday.length && !data.returnsToday.length ? (
+          <p className="border-l-2 border-primary pl-4 text-sm">Tidak ada pesanan terlambat. Jadwal pengambilan dan pengembalian hari ini kosong.</p>
+        ) : (
+          <div className="grid min-w-0 gap-4 md:grid-cols-3">
+            <Agenda title="Terlambat" orders={data.lateOrders} dateField="endAt" empty="Tidak ada pesanan terlambat." urgent />
+            <Agenda title="Ambil hari ini" orders={data.pickupsToday} dateField="startAt" empty="Tidak ada jadwal pengambilan." />
+            <Agenda title="Kembali hari ini" orders={data.returnsToday} dateField="endAt" empty="Tidak ada jadwal pengembalian." />
+          </div>
+        )}
       </section>
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">Semua pesanan</h2>
-        <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 xl:grid-cols-6">
+        <ul className="grid divide-y border-y border-primary/30 sm:grid-cols-2 sm:gap-x-8 xl:grid-cols-3">
           {STATUS_ORDER.map((status) => (
-            <li key={status} className="bg-card">
-              <Link href={`/admin/pesanan?status=${status}`} className="flex h-full flex-col justify-between gap-2 p-3 text-sm hover:bg-secondary">
+            <li key={status}>
+              <Link href={`/admin/pesanan?status=${status}`} className="flex min-h-12 items-center justify-between gap-3 py-3 text-sm hover:bg-secondary">
                 <span className="text-muted-foreground">{STATUS_LABEL[status]}</span>
-                <span className="flex items-center justify-between text-2xl font-semibold tabular-nums">
+                <span className="flex items-center gap-3 text-lg font-semibold tabular-nums">
                   {data.statusCounts[status] ?? 0}
                   <ArrowRight className="size-4 text-primary" aria-hidden="true" />
                 </span>

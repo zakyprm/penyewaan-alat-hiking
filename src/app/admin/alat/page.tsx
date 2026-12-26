@@ -107,11 +107,11 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
             {query.q || query.kategori || query.status !== "semua" ? "Tidak ada alat yang cocok." : "Belum ada alat."}
           </p>
         ) : (
-          <Table>
+          <Table className="table-fixed sm:table-auto">
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-4">Alat</TableHead>
-                <TableHead className="pr-4 text-right sm:pr-2">Harga/hari</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Harga/hari</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Deposit</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Stok</TableHead>
                 <TableHead className="hidden pr-4 sm:table-cell">Status</TableHead>
@@ -120,16 +120,18 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
             <TableBody>
               {items.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="pl-4">
+                  <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
                     <div className="flex items-center gap-3">
-                      <ItemThumb src={item.images[0]} alt="" />
+                      <ItemThumb src={item.images[0]} alt={item.name} />
                       <div className="min-w-0">
-                        <Link href={`/admin/alat/${item.id}`} className="font-medium hover:underline">
+                        <Link href={`/admin/alat/${item.id}`} className="font-semibold hover:underline">
                           {item.name}
                         </Link>
                         <p className="text-xs text-muted-foreground">{item.categoryName}</p>
+                        <p className="hidden text-xs text-muted-foreground sm:block lg:hidden">Deposit {formatRupiah(item.depositPerUnit)}</p>
                         {/* Di layar kecil, kolom yang disembunyikan pindah ke sini */}
-                        <div className="mt-1 grid gap-1 sm:hidden">
+                        <div className="mt-2 grid gap-1 sm:hidden">
+                          <p className="font-semibold text-primary tabular-nums">{formatRupiah(item.pricePerDay)} / hari</p>
                           <p className="text-xs text-muted-foreground">
                             Stok {item.stock} · Deposit {formatRupiah(item.depositPerUnit)}
                           </p>
@@ -138,7 +140,7 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="pr-4 text-right align-top tabular-nums sm:pr-2 sm:align-middle">
+                  <TableCell className="hidden text-right tabular-nums sm:table-cell">
                     {formatRupiah(item.pricePerDay)}
                   </TableCell>
                   <TableCell className="hidden text-right tabular-nums lg:table-cell">

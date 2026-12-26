@@ -226,3 +226,11 @@
     flex: 1 1 10rem;
   }
 }
+
+@media (max-width: 64rem) {
+  .store-admin > div > header button,
+  .store-admin main [data-slot="button"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
