@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/format";
 import type { CatalogItem } from "@/server/services/catalog";
-import { CategoryIcon } from "./category-icon";
+import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 
 /** Kartu alat di katalog (Req 2.5). `query` meneruskan waktu sewa ke halaman detail. */
 export function ItemCard({ item, query }: { item: CatalogItem; query?: string }) {
@@ -14,7 +14,7 @@ export function ItemCard({ item, query }: { item: CatalogItem; query?: string })
       className="group flex flex-col min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-secondary">
-        {item.image ? (
+        {item.image && !isSampleImage(item.image) ? (
           <Image
             src={item.image}
             alt=""
@@ -23,7 +23,7 @@ export function ItemCard({ item, query }: { item: CatalogItem; query?: string })
             className="object-cover motion-safe:transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
-          <CategoryIcon slug={item.categorySlug} className="absolute inset-0 m-auto size-14 stroke-1 text-primary/70" />
+          <GearPlate name={item.name} slug={item.categorySlug} />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 pt-3">

@@ -9,7 +9,7 @@ export function MobileFilterSheet({ activeCount, children }: { activeCount: numb
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" className="lg:hidden">
+        <Button variant="outline" className="min-h-11 lg:hidden">
           <SlidersHorizontal aria-hidden="true" />
           Filter{activeCount > 0 ? ` (${activeCount})` : ""}
         </Button>

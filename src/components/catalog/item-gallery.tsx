@@ -3,16 +3,17 @@
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { CategoryIcon } from "./category-icon";
+import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 
-export function ItemGallery({ images, name, categorySlug }: { images: string[]; name: string; categorySlug: string }) {
+export function ItemGallery({ images: sources, name, categorySlug }: { images: string[]; name: string; categorySlug: string }) {
   const [active, setActive] = useState(0);
 
+  const images = sources.filter((src) => !isSampleImage(src));
   if (images.length === 0) {
     return (
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-secondary">
-        <CategoryIcon slug={categorySlug} className="absolute inset-0 m-auto size-24 text-primary/30" />
-        <span className="sr-only">Belum ada foto untuk {name}</span>
+      <div className="relative aspect-4/3 overflow-hidden rounded-md bg-secondary">
+        <GearPlate name={name} slug={categorySlug} />
+        <span className="absolute right-2 bottom-2 text-xs text-muted-foreground">Ilustrasi</span>
       </div>
     );
   }
