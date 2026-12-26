@@ -1,3 +1,4 @@
+import { DemoNotice } from "@/components/site/demo-notice";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { requireUserPage } from "@/server/session";
@@ -8,6 +9,7 @@ export default async function CustomerLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
+      <DemoNotice />
       <div className="flex flex-1 flex-col">{children}</div>
       <SiteFooter />
     </>

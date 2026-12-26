@@ -42,6 +42,40 @@ describe("getDashboard (Req 16.1–16.3)", () => {
     expect(data.revenue).toMatchObject({ rental: 100_000, fines: 100_000, total: 200_000 });
   });
 
+  it("memisahkan nilai pesanan, pembayaran, denda dan deposit berdasarkan periode", async () => {
+    const paid = await orderWith(); // sewa 100.000, deposit 100.000
+    await recordManualPayment(paid.id, ADMIN, { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: paid.totalDue }, wib("2026-09-10T10:00"));
+    await pickupOrder(paid.id, ADMIN, wib("2026-09-10T10:00"));
+    await returnOrder(paid.id, ADMIN, { returnedAt: wib("2026-09-12T10:00"), charges: [] }, wib("2026-09-12T10:00"));
+    await recordManualPayment(paid.id, ADMIN, { purpose: "REFUND_DEPOSIT", channel: "TUNAI", amount: 100_000 }, wib("2026-09-12T10:00"));
+
+    const unpaid = await orderWith();
+    await db.payment.create({ data: { orderId: unpaid.id, purpose: "SEWA_DAN_DEPOSIT", channel: "MIDTRANS", amount: unpaid.totalDue, status: "MENUNGGU" } });
+
+    const prior = await orderWith({ now: wib("2026-08-30T10:00") });
+    await recordManualPayment(prior.id, ADMIN, { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: prior.totalDue }, wib("2026-09-10T10:00"));
+    // Denda dicatat, lalu hanya sebagian dibayar langsung.
+    await db.orderCharge.create({ data: { orderId: prior.id, type: "KERUSAKAN", amount: 30_000, createdAt: wib("2026-09-11T10:00") } });
+    await recordManualPayment(prior.id, ADMIN, { purpose: "DENDA", channel: "TUNAI", amount: 10_000 }, wib("2026-09-11T10:00"));
+
+    const cancelled = await orderWith();
+    await db.order.update({ where: { id: cancelled.id }, data: { status: "DIBATALKAN" } });
+
+    const data = await getDashboard(period, wib("2026-09-20T10:00"));
+    expect(data.bookings).toEqual({ rentalValue: 200_000, unpaidRentalValue: 100_000, unpaidCount: 1, assessedFines: 30_000 });
+    expect(data.recordedCash).toEqual({ rentalReceived: 200_000, finesReceived: 10_000, depositsReceived: 200_000, depositsRefunded: 100_000, totalReceived: 410_000 });
+  });
+
+  it("pembayaran pesanan batal tetap tercatat sebagai uang masuk, bukan nilai pesanan", async () => {
+    const order = await orderWith({ guaranteeType: "KTP" });
+    await recordManualPayment(order.id, ADMIN, { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue }, wib("2026-09-10T10:00"));
+    await db.order.update({ where: { id: order.id }, data: { status: "DIBATALKAN" } });
+    const data = await getDashboard(period, wib("2026-09-20T10:00"));
+    expect(data.bookings.rentalValue).toBe(0);
+    expect(data.bookings.unpaidCount).toBe(0);
+    expect(data.recordedCash).toMatchObject({ rentalReceived: 100_000, depositsReceived: 0, totalReceived: 100_000 });
+  });
+
   it("statusCounts menjumlahkan semua pesanan (bukan hanya dalam periode)", async () => {
     await orderWith();
     await orderWith({ startAt: wib("2026-08-01T10:00"), endAt: wib("2026-08-02T10:00"), now: wib("2026-07-30T10:00") });
@@ -105,5 +139,7 @@ describe("getDashboard (Req 16.1–16.3)", () => {
     const data = await getDashboard(period);
     expect(data.revenue).toEqual({ rental: 0, fines: 0, total: 0 });
     expect(data.topItems).toEqual([]);
+    expect(data.bookings).toEqual({ rentalValue: 0, unpaidRentalValue: 0, unpaidCount: 0, assessedFines: 0 });
+    expect(data.recordedCash).toEqual({ rentalReceived: 0, finesReceived: 0, depositsReceived: 0, depositsRefunded: 0, totalReceived: 0 });
   });
 });

@@ -1,5 +1,6 @@
 import { Mountain } from "lucide-react";
 import Link from "next/link";
+import { DemoNotice } from "@/components/site/demo-notice";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -9,6 +10,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <Mountain className="size-5" aria-hidden="true" />
           Sewa Alat Hiking
         </Link>
+        <div className="mb-6"><DemoNotice compact /></div>
         {children}
       </div>
     </main>

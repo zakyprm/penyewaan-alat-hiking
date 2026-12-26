@@ -90,18 +90,33 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
             Kembali ke 30 hari terakhir
           </Link>
         </form>
-        <div className="grid min-w-0 gap-6 xl:grid-cols-[2fr_3fr]">
-          <div className="min-w-0 self-start bg-primary p-5 text-primary-foreground sm:p-6">
-            <h3 className="text-sm font-medium">Pendapatan sewa dan denda</h3>
-            <p className="mt-2 text-3xl font-semibold tracking-tight wrap-anywhere tabular-nums">{formatRupiah(data.revenue.total)}</p>
-            <dl className="mt-6 grid gap-2 border-t border-white/30 pt-4 text-sm tabular-nums">
-              <div className="flex flex-wrap justify-between gap-2"><dt>Sewa</dt><dd>{formatRupiah(data.revenue.rental)}</dd></div>
-              <div className="flex flex-wrap justify-between gap-2"><dt>Denda</dt><dd>{formatRupiah(data.revenue.fines)}</dd></div>
+        <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+          <section aria-label="Nilai pemesanan" className="min-w-0 border-t-2 border-primary pt-4">
+            <h3 className="font-semibold">Nilai pemesanan</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Pesanan nonbatal yang dibuat dalam periode ini.</p>
+            <p className="mt-4 text-3xl font-semibold tracking-tight wrap-anywhere tabular-nums text-primary">{formatRupiah(data.bookings.rentalValue)}</p>
+            <dl className="mt-4 grid gap-3 border-t pt-4 text-sm tabular-nums">
+              <KpiRow label={`Sewa belum lunas (${data.bookings.unpaidCount} pesanan)`} amount={data.bookings.unpaidRentalValue} />
+              <KpiRow label="Denda tercatat" amount={data.bookings.assessedFines} />
             </dl>
-            <p className="mt-4 text-sm">Deposit tidak dihitung.</p>
-          </div>
+            <p className="mt-3 text-xs text-muted-foreground">Sewa belum lunas menurut status saat ini; denda berdasarkan tanggal dicatat. Deposit tidak termasuk.</p>
+          </section>
+          <section aria-label="Penerimaan tercatat" className="min-w-0 bg-primary p-5 text-primary-foreground sm:p-6">
+            <h3 className="font-semibold">Penerimaan tercatat</h3>
+            <p className="mt-1 text-sm">Pembayaran lunas berdasarkan tanggal pencatatan.</p>
+            <p className="mt-4 text-3xl font-semibold tracking-tight wrap-anywhere tabular-nums">{formatRupiah(data.recordedCash.totalReceived)}</p>
+            <dl className="mt-4 grid gap-2 border-t border-white/30 pt-4 text-sm tabular-nums">
+              <KpiRow label="Pembayaran sewa" amount={data.recordedCash.rentalReceived} />
+              <KpiRow label="Denda dibayar langsung" amount={data.recordedCash.finesReceived} />
+              <KpiRow label="Deposit masuk" amount={data.recordedCash.depositsReceived} />
+              <div className="mt-2 border-t border-white/30 pt-3"><KpiRow label="Deposit dikembalikan (arus keluar)" amount={data.recordedCash.depositsRefunded} /></div>
+            </dl>
+            <p className="mt-3 text-xs">Penerimaan bruto termasuk deposit; bukan omzet bersih. Refund di luar sistem tidak tercakup.</p>
+          </section>
+        </div>
+        <div className="grid min-w-0 gap-6 border-t pt-5">
           <div className="min-w-0">
-            <h3 className="font-semibold">5 alat paling sering disewa</h3>
+            <h3 className="font-semibold">5 alat paling sering dipesan</h3>
             {data.topItems.length === 0 ? (
               <p className="mt-4 text-sm text-muted-foreground">Belum ada pesanan pada periode ini.</p>
             ) : (
@@ -122,6 +137,15 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+function KpiRow({ label, amount }: { label: string; amount: number }) {
+  return (
+    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+      <dt className="min-w-0">{label}</dt>
+      <dd className="font-semibold tabular-nums">{formatRupiah(amount)}</dd>
     </div>
   );
 }

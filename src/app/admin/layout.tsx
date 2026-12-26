@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { DemoNotice } from "@/components/site/demo-notice";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { requireAdminPage } from "@/server/session";
 
@@ -43,7 +44,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <span className="font-semibold text-primary">Admin Toko</span>
           <SignOutButton className="ml-auto" />
         </header>
-        <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 px-4 py-6 lg:px-8 lg:py-8"><div className="mb-6"><DemoNotice compact /></div>{children}</main>
       </div>
     </div>
   );

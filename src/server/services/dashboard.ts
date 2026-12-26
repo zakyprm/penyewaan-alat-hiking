@@ -16,8 +16,12 @@ export function defaultPeriod(now = new Date()): DashboardPeriod {
 
 export interface DashboardData {
   period: DashboardPeriod;
-  /** Pendapatan sewa + denda dalam periode (Req 16.1). Deposit TIDAK dihitung (Req 16.3). */
+  /** @deprecated Nilai pesanan + denda tercatat, bukan kas masuk. Dipertahankan untuk kompatibilitas API v1. */
   revenue: { rental: number; fines: number; total: number };
+  /** Pesanan dalam periode dibuat, menurut status saat laporan dibuka. */
+  bookings: { rentalValue: number; unpaidRentalValue: number; unpaidCount: number; assessedFines: number };
+  /** Pembayaran LUNAS menurut paidAt, termasuk pesanan batal yang uangnya tercatat. */
+  recordedCash: { rentalReceived: number; finesReceived: number; depositsReceived: number; depositsRefunded: number; totalReceived: number };
   statusCounts: Record<string, number>;
   itemsCurrentlyRented: number;
   pickupsToday: DashboardOrderRow[];
@@ -36,13 +40,15 @@ export interface DashboardOrderRow {
 
 /**
  * Ringkasan dashboard admin (Req 16.1, 16.2, 16.3).
- * Pendapatan dihitung dari `rentalSubtotal` pesanan yang tidak dibatalkan (dipotong tanggal dibuat)
- * ditambah `OrderCharge` (denda) yang dicatat dalam periode. Deposit (`depositTotal`) tidak dihitung.
+ * Nilai pesanan dan denda tercatat diukur terpisah dari penerimaan pembayaran.
+ * Pembayaran menurut paidAt; deposit masuk/refund dipisahkan dan bukan pendapatan.
+ * Nilai/pembayaran yang tercatat bukan saldo kas atau omzet bersih yang telah direkonsiliasi.
  */
 export async function getDashboard(period: DashboardPeriod, now = new Date()): Promise<DashboardData> {
   const notCancelled = { status: { not: "DIBATALKAN" as const } };
 
-  const [rentalAgg, fineAgg, statusRows, itemsRentedNow, pickupsToday, returnsToday, lateCandidates, topItemsRaw] =
+  const inPeriod = { gte: period.from, lte: period.to };
+  const [rentalAgg, fineAgg, unpaidAgg, paidRows, statusRows, itemsRentedNow, pickupsToday, returnsToday, lateCandidates, topItemsRaw] =
     await Promise.all([
       db.order.aggregate({
         _sum: { rentalSubtotal: true },
@@ -51,6 +57,15 @@ export async function getDashboard(period: DashboardPeriod, now = new Date()): P
       db.orderCharge.aggregate({
         _sum: { amount: true },
         where: { createdAt: { gte: period.from, lte: period.to } },
+      }),
+      db.order.aggregate({
+        _sum: { rentalSubtotal: true },
+        _count: { _all: true },
+        where: { ...notCancelled, createdAt: inPeriod, payments: { none: { purpose: "SEWA_DAN_DEPOSIT", status: "LUNAS" } } },
+      }),
+      db.payment.findMany({
+        where: { status: "LUNAS", paidAt: inPeriod },
+        select: { purpose: true, amount: true, order: { select: { depositTotal: true } } },
       }),
       db.order.groupBy({ by: ["status"], _count: { _all: true } }),
       db.orderItem.aggregate({
@@ -86,8 +101,33 @@ export async function getDashboard(period: DashboardPeriod, now = new Date()): P
   const statusCounts = Object.fromEntries(statusRows.map((r) => [r.status, r._count._all]));
   const lateOrders = lateCandidates.filter((o) => returnTimeliness(o.endAt, o.graceHours, now) === "TERLAMBAT");
 
+  // Pembayaran awal mencakup sewa + deposit dari snapshot pesanan.
+  // Refund deposit adalah arus keluar. Denda yang dipotong dari deposit tidak
+  // dihitung sebagai penerimaan baru; hanya pembayaran DENDA langsung yang masuk.
+  const recordedCash = { rentalReceived: 0, finesReceived: 0, depositsReceived: 0, depositsRefunded: 0, totalReceived: 0 };
+  for (const payment of paidRows) {
+    if (payment.purpose === "REFUND_DEPOSIT") {
+      recordedCash.depositsRefunded += payment.amount;
+    } else if (payment.purpose === "DENDA") {
+      recordedCash.finesReceived += payment.amount;
+      recordedCash.totalReceived += payment.amount;
+    } else {
+      const deposit = Math.min(payment.amount, payment.order.depositTotal);
+      recordedCash.depositsReceived += deposit;
+      recordedCash.rentalReceived += payment.amount - deposit;
+      recordedCash.totalReceived += payment.amount;
+    }
+  }
+
   return {
     period,
+    bookings: {
+      rentalValue: rentalAgg._sum.rentalSubtotal ?? 0,
+      unpaidRentalValue: unpaidAgg._sum.rentalSubtotal ?? 0,
+      unpaidCount: unpaidAgg._count._all,
+      assessedFines: fineAgg._sum.amount ?? 0,
+    },
+    recordedCash,
     revenue: {
       rental: rentalAgg._sum.rentalSubtotal ?? 0,
       fines: fineAgg._sum.amount ?? 0,

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Sewa Alat Hiking",
   },
   description:
-    "Sewa tenda, carrier, sleeping bag, dan perlengkapan hiking lainnya. Cek ketersediaan per tanggal dan pesan online.",
+    "Demo portofolio sistem penyewaan perlengkapan hiking dengan katalog, reservasi berbasis tanggal, dan dashboard admin.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
