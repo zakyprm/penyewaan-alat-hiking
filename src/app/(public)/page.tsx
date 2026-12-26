@@ -21,21 +21,21 @@ export default async function HomePage() {
 
   return (
     <main>
-      <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
-        <div>
-          <h1 className="font-serif text-5xl leading-[1.02] font-bold tracking-tight text-primary sm:text-6xl lg:text-7xl">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-4 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
+        <div className="min-w-0">
+          <h1 className="font-serif text-[clamp(2.125rem,11vw,3rem)] wrap-anywhere leading-[1.02] font-bold tracking-tight text-primary sm:text-6xl lg:text-7xl">
             Sewa alat untuk pendakianmu
           </h1>
           <p className="mt-5 max-w-md text-pretty text-muted-foreground sm:text-lg">
             Cek stok sesuai tanggal pendakian, pesan online, lalu ambil perlengkapan di toko.
           </p>
-          <form action="/alat" method="get" role="search" className="mt-7 flex max-w-lg gap-1 rounded-md border border-primary bg-card p-1 focus-within:ring-2 focus-within:ring-primary">
+          <form action="/alat" method="get" role="search" className="mt-7 flex w-full min-w-0 max-w-lg gap-1 rounded-md border border-primary bg-card p-1 focus-within:ring-2 focus-within:ring-primary">
             <input
               type="search"
               name="q"
               maxLength={100}
               aria-label="Nama alat"
-              placeholder="Tenda, carrier, kompor…"
+              placeholder="Cari alat…"
               className="min-w-0 flex-1 px-2 text-base outline-none placeholder:text-muted-foreground"
             />
             <Button type="submit" className="min-h-11 rounded-sm px-4">

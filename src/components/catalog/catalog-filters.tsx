@@ -64,7 +64,7 @@ export function CatalogFilters({ query, categories, idPrefix, stickyActions }: P
       <fieldset className="grid gap-1.5">
         <legend className="mb-1 text-sm font-medium">Kategori</legend>
         {[{ slug: "", name: "Semua kategori" }, ...categories].map((c) => (
-          <label key={c.slug || "semua"} className="flex cursor-pointer items-center gap-2 text-sm">
+          <label key={c.slug || "semua"} className="flex min-h-10 cursor-pointer items-center gap-2 text-sm lg:min-h-0">
             <input
               type="radio"
               name="category"
@@ -123,10 +123,10 @@ export function CatalogFilters({ query, categories, idPrefix, stickyActions }: P
       </div>
 
       <div className={stickyActions ? "sticky bottom-0 -mx-4 flex gap-2 border-t bg-popover px-4 py-3" : "flex gap-2"}>
-        <Button type="submit" className="flex-1">
+        <Button type="submit" className="min-h-11 flex-1">
           Terapkan
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="min-h-11">
           <Link href="/alat">Reset</Link>
         </Button>
       </div>
