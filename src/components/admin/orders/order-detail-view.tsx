@@ -103,16 +103,22 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
           </Card>
         </div>
 
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
           {order.status === "DIKEMBALIKAN" && <SettlementPanel order={order} />}
 
           <Card>
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Pembayaran</CardTitle>
-              <PaymentForm orderId={order.id} defaultPurpose={order.rentalPaid ? "DENDA" : "SEWA_DAN_DEPOSIT"} />
+              {order.status !== "DIBATALKAN" && (
+                <PaymentForm orderId={order.id} defaultPurpose={order.rentalPaid ? "DENDA" : "SEWA_DAN_DEPOSIT"} />
+              )}
             </CardHeader>
             <CardContent className="grid gap-3">
-              <PaymentStatusBadge paid={order.rentalPaid} />
+              {order.status === "DIBATALKAN" && !order.rentalPaid ? (
+                <p className="font-medium">Penagihan dihentikan karena pesanan dibatalkan.</p>
+              ) : (
+                <PaymentStatusBadge paid={order.rentalPaid} />
+              )}
               {order.outstandingCharges > 0 && (
                 <p className="text-sm text-destructive">Denda belum lunas: {formatRupiah(order.outstandingCharges)}</p>
               )}

@@ -14,6 +14,25 @@ const EVENT_LABEL: Record<string, string> = {
   CHARGE_ADDED: "Denda ditambahkan",
 };
 
+const FIELDS: Record<string, string> = {
+  status: "Status", source: "Sumber", paymentMethod: "Pembayaran", guaranteeType: "Jaminan",
+  from: "Dari", to: "Menjadi", reason: "Alasan", note: "Catatan", channel: "Kanal",
+  amount: "Jumlah", purpose: "Tujuan", type: "Jenis", quantity: "Jumlah unit",
+};
+
+const VALUES: Record<string, string> = {
+  ONLINE: "Online", WALK_IN: "Langsung di toko", BAYAR_DI_TOKO: "Bayar di toko",
+  DEPOSIT: "Deposit uang", KTP: "KTP", DIKONFIRMASI: "Dikonfirmasi", DIAMBIL: "Diambil",
+  DIKEMBALIKAN: "Dikembalikan", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan",
+  MENUNGGU_PEMBAYARAN: "Menunggu pembayaran",
+};
+
+function describeField(key: string, value: unknown) {
+  const label = FIELDS[key] ?? key.replace(/([A-Z])/g, " $1").trim();
+  const text = typeof value === "string" && Object.hasOwn(VALUES, value) ? VALUES[value] : String(value);
+  return `${label}: ${text}`;
+}
+
 /** Riwayat pesanan (Req 14.4). */
 export function EventLog({ events }: { events: AdminOrderDetail["events"] }) {
   if (events.length === 0) return <p className="text-sm text-muted-foreground">Belum ada riwayat.</p>;
@@ -29,8 +48,8 @@ export function EventLog({ events }: { events: AdminOrderDetail["events"] }) {
           {e.data !== null && (
             <p className="text-xs text-muted-foreground">
               {Object.entries(e.data as Record<string, unknown>)
-                .map(([k, v]) => `${k}: ${v}`)
-                .join(", ")}
+                .map(([key, value]) => describeField(key, value))
+                .join(" · ")}
             </p>
           )}
         </li>
