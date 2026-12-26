@@ -38,7 +38,7 @@ async function register(page, suffix) {
   await page.locator("#confirmPassword").fill(password);
   await page.getByRole("button", { name: "Buat Akun", exact: true }).click();
   await page.waitForURL(url("/"));
-  await page.getByRole("link", { name: "Pesanan saya" }).waitFor({ state: "visible" });
+  await page.getByLabel("Pesanan saya", { exact: true }).waitFor({ state: "visible" });
 }
 
 await waitForServer();
