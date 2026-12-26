@@ -10,6 +10,7 @@ import type { AdminOrderListQuery } from "@/lib/validation/admin-order-query";
 import type { RecordPaymentInput, ReturnOrderInput, WalkInOrderInput } from "@/lib/validation/order";
 import { db } from "../db";
 import type { SessionUser } from "../session";
+import { getAvailability } from "./availability";
 import { createOrder, type CreatedOrder } from "./orders";
 
 // ---------- Daftar (Req 14.1, 14.2, 14.5) ----------
@@ -203,8 +204,25 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
 export async function recordManualPayment(orderId: string, admin: SessionUser, input: RecordPaymentInput, now = new Date()) {
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
-    const order = await tx.order.findUnique({ where: { id: orderId } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: detailInclude });
     if (!order) throw new DomainError("TIDAK_DITEMUKAN", "Pesanan tidak ditemukan.");
+    if (order.status === "SELESAI" || order.status === "DIBATALKAN") {
+      throw new DomainError("TRANSISI_TIDAK_VALID", "Pesanan sudah ditutup.");
+    }
+    if (input.purpose === "SEWA_DAN_DEPOSIT") {
+      if (rentalPaidOf(order)) throw new DomainError("TRANSISI_TIDAK_VALID", "Sewa sudah lunas.");
+      if (input.amount !== order.rentalSubtotal + order.depositTotal) {
+        throw new DomainError("VALIDASI_GAGAL", "Nominal harus sesuai total sewa dan deposit.");
+      }
+    }
+    if (input.purpose === "REFUND_DEPOSIT") {
+      if (order.status !== "DIKEMBALIKAN" || !rentalPaidOf(order) || depositSettledOf(order)) {
+        throw new DomainError("TRANSISI_TIDAK_VALID", "Tidak ada deposit yang dapat dikembalikan.");
+      }
+      if (input.amount !== order.depositTotal - netChargesOf(order)) {
+        throw new DomainError("VALIDASI_GAGAL", "Nominal harus sesuai sisa deposit.");
+      }
+    }
 
     const payment = await tx.payment.create({
       data: { orderId, purpose: input.purpose, channel: input.channel, amount: input.amount, status: "LUNAS", paidAt: now, recordedById: admin.id },
@@ -255,6 +273,24 @@ async function changeStatus(orderId: string, admin: SessionUser, to: OrderStatus
     const order = await tx.order.findUnique({ where: { id: orderId }, include: detailInclude });
     if (!order) throw new DomainError("TIDAK_DITEMUKAN", "Pesanan tidak ditemukan.");
     assertTransition(order.status, to, transitionContext(order));
+
+    if (to === "DIAMBIL" && now < order.startAt) {
+      // Kunci dengan urutan yang sama seperti checkout sebelum memperpanjang reservasi.
+      const quantities = new Map<string, number>();
+      for (const item of order.items) {
+        quantities.set(item.itemId, (quantities.get(item.itemId) ?? 0) + item.quantity);
+      }
+      const itemIds = [...quantities.keys()];
+      await tx.$queryRaw`SELECT "id" FROM "Item" WHERE "id" = ANY(${itemIds}) ORDER BY "id" FOR UPDATE`;
+      const stock = await getAvailability(itemIds, { start: now, end: order.startAt }, {
+        client: tx, now, excludeOrderId: orderId,
+      });
+      for (const [id, quantity] of quantities) {
+        if ((stock.get(id)?.available ?? 0) < quantity) {
+          throw new DomainError("STOK_TIDAK_CUKUP", "Stok tidak cukup untuk pengambilan lebih awal. Periksa jadwal sewa.");
+        }
+      }
+    }
 
     await tx.order.update({ where: { id: orderId }, data: { status: to, ...extra } });
     await tx.orderEvent.create({ data: { orderId, actorId: admin.id, type: "STATUS_CHANGED", data: { from: order.status, to }, createdAt: now } });

@@ -65,13 +65,13 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         {categories.length === 0 ? (
           <p className="p-8 text-center text-muted-foreground">Belum ada kategori.</p>
         ) : (
-          <Table>
+          <Table className="table-fixed sm:table-auto">
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-4">Nama</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead className="text-right">Jumlah alat</TableHead>
-                <TableHead className="pr-4 text-right">
+                <TableHead className="hidden sm:table-cell">Slug</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Jumlah alat</TableHead>
+                <TableHead className="w-28 pr-4 text-right">
                   <span className="sr-only">Aksi</span>
                 </TableHead>
               </TableRow>
@@ -79,16 +79,19 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
             <TableBody>
               {categories.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="max-w-56 pl-4 font-medium wrap-anywhere whitespace-normal">{c.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{c.slug}</TableCell>
-                  <TableCell className="text-right tabular-nums">{c.itemCount}</TableCell>
+                  <TableCell className="max-w-56 pl-4 font-medium wrap-anywhere whitespace-normal">
+                    {c.name}
+                    <span className="mt-1 block text-xs font-normal text-muted-foreground sm:hidden">{c.slug} · {c.itemCount} alat</span>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">{c.slug}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{c.itemCount}</TableCell>
                   <TableCell className="pr-4 text-right">
-                    <Button variant="ghost" size="icon" onClick={() => setEditing(c)} aria-label={`Ubah ${c.name}`}>
+                    <Button variant="ghost" size="icon" className="size-11" onClick={() => setEditing(c)} aria-label={`Ubah ${c.name}`}>
                       <Pencil />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="icon" className="size-11"
                       onClick={() => setDeleting(c)}
                       aria-label={`Hapus ${c.name}`}
                       disabled={c.itemCount > 0}

@@ -12,7 +12,7 @@ export function CartButton() {
   const shown = hydrated ? count : 0;
 
   return (
-    <Button asChild variant="ghost" size="icon" className="relative">
+    <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
       <Link href="/keranjang" aria-label={shown > 0 ? `Keranjang, ${shown} alat` : "Keranjang"}>
         <ShoppingBag />
         {shown > 0 && (

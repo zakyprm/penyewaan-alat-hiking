@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { OrderStatusBadge } from "@/components/order/status-badge";
 import { Card } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { isDomainError } from "@/lib/domain/errors";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { getCustomerDetail } from "@/server/services/customers";
@@ -37,44 +36,32 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
         </Card>
       </div>
 
-      <Card className="py-0">
+      <section aria-labelledby="history-title" className="min-w-0">
+        <h2 id="history-title" className="mb-3 text-lg font-semibold">Riwayat pesanan ({customer.orders.length})</h2>
         {customer.orders.length === 0 ? (
-          <p className="p-8 text-center text-muted-foreground">Belum ada pesanan.</p>
+          <p className="border-t py-5 text-sm text-muted-foreground">Belum ada pesanan.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Kode</TableHead>
-                <TableHead>Waktu sewa</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Denda</TableHead>
-                <TableHead className="pr-4">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {customer.orders.map((o) => (
-                <TableRow key={o.code}>
-                  <TableCell className="pl-4">
-                    <Link href={`/admin/pesanan?q=${encodeURIComponent(o.code)}`} className="font-medium hover:underline">
-                      {o.code}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {formatDate(o.startAt)} – {formatDate(o.endAt)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatRupiah(o.totalDue)}</TableCell>
-                  <TableCell className={`text-right tabular-nums ${o.totalFines > 0 ? "text-destructive" : "text-muted-foreground"}`}>
-                    {formatRupiah(o.totalFines)}
-                  </TableCell>
-                  <TableCell className="pr-4">
-                    <OrderStatusBadge status={o.status} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ul className="divide-y border-y">
+            {customer.orders.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/pesanan/${o.id}`} className="group grid gap-2 py-4 text-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4 sm:px-3">
+                  <div className="grid gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-primary underline underline-offset-4">{o.code}</span>
+                      <OrderStatusBadge status={o.status} />
+                    </div>
+                    <span className="text-muted-foreground">{formatDate(o.startAt)} – {formatDate(o.endAt)}</span>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-1 tabular-nums sm:grid sm:text-right">
+                    <span className="font-semibold">Total {formatRupiah(o.totalDue)}</span>
+                    <span className={o.totalFines > 0 ? "text-destructive" : "text-muted-foreground"}>Denda {formatRupiah(o.totalFines)}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

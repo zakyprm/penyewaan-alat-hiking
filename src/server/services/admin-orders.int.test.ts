@@ -9,6 +9,7 @@ import {
   recordManualPayment,
   updateGuaranteeStatus,
 } from "./admin-orders";
+import { getAvailability } from "./availability";
 import { createOrder } from "./orders";
 
 const now = wib("2030-01-10T10:00");
@@ -188,4 +189,37 @@ describe("cancelOrderByAdmin (Req 14.3, 14.4)", () => {
     await db.order.update({ where: { id: created.id }, data: { status: "SELESAI" } });
     await expect(cancelOrderByAdmin(created.id, ADMIN, "coba batal", now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
   });
+});
+
+describe("Pengambilan sebelum jadwal", () => {
+  it("menahan stok sejak diserahkan tanpa mengubah jadwal sewa", async () => {
+    const item = await createItem({ stock: 1 });
+    const order = await orderWith({ items: [{ itemId: item.id, quantity: 1 }] });
+    await recordManualPayment(order.id, ADMIN, { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue }, now);
+    await pickupOrder(order.id, ADMIN, now);
+    const start = wib("2030-01-12T10:00");
+    const stock = await getAvailability([item.id], { start: now, end: start }, { now });
+    expect(stock.get(item.id)?.available).toBe(0);
+    expect((await getAdminOrder(order.id)).startAt).toEqual(start);
+  });
+
+  it("menolak pengambilan dini jika unit dipesan sebelum jadwal", async () => {
+    const item = await createItem({ stock: 1 });
+    const items = [{ itemId: item.id, quantity: 1 }];
+    const order = await orderWith({ items });
+    await orderWith({ items, startAt: wib("2030-01-11T12:00"), endAt: wib("2030-01-12T09:00") });
+    await recordManualPayment(order.id, ADMIN, { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue }, now);
+    await expect(pickupOrder(order.id, ADMIN, now)).rejects.toMatchObject({ code: "STOK_TIDAK_CUKUP" });
+    expect((await getAdminOrder(order.id)).status).toBe("DIKONFIRMASI");
+  });
+});
+
+it("menolak pelunasan parsial, pembayaran ganda, serta refund sebelum kembali", async () => {
+  const order = await orderWith();
+  const input = { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue } as const;
+  await expect(recordManualPayment(order.id, ADMIN, { ...input, amount: 1 }, now)).rejects.toMatchObject({ code: "VALIDASI_GAGAL" });
+  await recordManualPayment(order.id, ADMIN, input, now);
+  await expect(recordManualPayment(order.id, ADMIN, input, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+  await expect(recordManualPayment(order.id, ADMIN, { ...input, purpose: "REFUND_DEPOSIT" }, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+  expect((await getAdminOrder(order.id)).payments).toHaveLength(1);
 });

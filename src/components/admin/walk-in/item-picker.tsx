@@ -35,9 +35,9 @@ export function ItemPicker({ categories, onAdd, excludeIds }: Props) {
 
   return (
     <div className="grid gap-2">
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" aria-hidden="true" />
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute top-1/2 left-2.5 -translate-y-1/2 size-4 text-muted-foreground" aria-hidden="true" />
           <label htmlFor={id} className="sr-only">
             Cari alat
           </label>
@@ -45,8 +45,8 @@ export function ItemPicker({ categories, onAdd, excludeIds }: Props) {
             id={id}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari alat publik atau internal..."
-            className="h-9 w-full rounded-lg border border-input bg-transparent pl-8 pr-3 text-sm"
+            placeholder="Cari alat publik atau internal"
+            className="h-11 w-full rounded-md border border-input bg-card pl-8 pr-3 text-base sm:text-sm"
           />
         </div>
         <QuickItemDialog categories={categories} onCreated={onAdd} />

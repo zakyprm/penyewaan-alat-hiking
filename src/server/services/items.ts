@@ -6,7 +6,7 @@ import type { OrderStatus, Visibility } from "@/lib/domain/types";
 import { slugify } from "@/lib/slug";
 import type { AdminItemListQuery, ItemCreateInput, ItemUpdateInput, QuickItemInput } from "@/lib/validation/catalog";
 import { db } from "../db";
-import { holdingOrderWhere } from "./availability";
+import { effectiveStart, holdingOrderWhere } from "./availability";
 
 export interface AdminItem {
   id: string;
@@ -105,16 +105,17 @@ async function upcomingBookings(itemId: string, now: Date) {
     },
     select: {
       quantity: true,
-      order: { select: { id: true, code: true, customerName: true, status: true, startAt: true, endAt: true } },
+      order: { select: { id: true, code: true, customerName: true, status: true, pickedUpAt: true, startAt: true, endAt: true } },
     },
   });
 
   return rows
     .map((r) => {
+      const start = effectiveStart(r.order);
       const end = effectiveEnd(r.order.status, r.order.endAt, now);
       return {
         // Pemakaian yang sudah lewat tidak relevan; mulai dihitung dari sekarang
-        start: r.order.startAt.getTime() < now.getTime() ? now : r.order.startAt,
+        start: start < now ? now : start,
         end,
         quantity: r.quantity,
         info: {

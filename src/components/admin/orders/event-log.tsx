@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
 
 const EVENT_LABEL: Record<string, string> = {
@@ -13,6 +13,28 @@ const EVENT_LABEL: Record<string, string> = {
   GUARANTEE_RETURNED: "Jaminan KTP dikembalikan",
   CHARGE_ADDED: "Denda ditambahkan",
 };
+
+const FIELDS: Record<string, string> = {
+  status: "Status", source: "Sumber", paymentMethod: "Pembayaran", guaranteeType: "Jaminan",
+  from: "Dari", to: "Menjadi", reason: "Alasan", note: "Catatan", channel: "Kanal",
+  lateDays: "Hari terlambat", lateFine: "Denda keterlambatan", manualCharges: "Denda tambahan",
+  amount: "Jumlah", purpose: "Tujuan", type: "Jenis", quantity: "Jumlah unit",
+};
+
+const VALUES: Record<string, string> = {
+  TUNAI: "Tunai", TRANSFER: "Transfer", REFUND_DEPOSIT: "Pengembalian deposit", DENDA: "Denda",
+  SEWA_DAN_DEPOSIT: "Sewa dan deposit", ONLINE: "Online", WALK_IN: "Langsung di toko", BAYAR_DI_TOKO: "Bayar di toko",
+  DEPOSIT: "Deposit uang", KTP: "KTP", DIKONFIRMASI: "Dikonfirmasi", DIAMBIL: "Diambil",
+  DIKEMBALIKAN: "Dikembalikan", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan",
+  MENUNGGU_PEMBAYARAN: "Menunggu pembayaran",
+};
+
+function describeField(key: string, value: unknown) {
+  const label = FIELDS[key] ?? key.replace(/([A-Z])/g, " $1").trim();
+  if (typeof value === "number" && ["amount", "lateFine"].includes(key)) return `${label}: ${formatRupiah(value)}`;
+  const text = typeof value === "string" && Object.hasOwn(VALUES, value) ? VALUES[value] : String(value);
+  return `${label}: ${text}`;
+}
 
 /** Riwayat pesanan (Req 14.4). */
 export function EventLog({ events }: { events: AdminOrderDetail["events"] }) {
@@ -29,8 +51,8 @@ export function EventLog({ events }: { events: AdminOrderDetail["events"] }) {
           {e.data !== null && (
             <p className="text-xs text-muted-foreground">
               {Object.entries(e.data as Record<string, unknown>)
-                .map(([k, v]) => `${k}: ${v}`)
-                .join(", ")}
+                .map(([key, value]) => describeField(key, value))
+                .join(" · ")}
             </p>
           )}
         </li>

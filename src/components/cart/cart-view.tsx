@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, IdCard, Loader2, Minus, Plus, ShoppingBag,
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { CategoryIcon } from "@/components/catalog/category-icon";
+import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -282,10 +282,10 @@ function CartRow({
   return (
     <li className="flex gap-3 p-4">
       <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-secondary">
-        {item.image ? (
+        {item.image && !isSampleImage(item.image) ? (
           <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
         ) : (
-          <CategoryIcon slug={item.categorySlug} className="absolute inset-0 m-auto size-8 text-primary/40" />
+          <GearPlate name={item.name} slug={item.categorySlug} />
         )}
       </div>
       <div className="grid min-w-0 flex-1 gap-2">
@@ -300,7 +300,7 @@ function CartRow({
             )}
             <p className="text-sm text-muted-foreground">{formatRupiah(item.pricePerDay)} / hari</p>
           </div>
-          <Button variant="ghost" size="icon-sm" onClick={onRemove} aria-label={`Hapus ${item.name} dari keranjang`}>
+          <Button variant="ghost" size="icon" className="min-h-10 min-w-10" onClick={onRemove} aria-label={`Hapus ${item.name} dari keranjang`}>
             <Trash2 />
           </Button>
         </div>

@@ -34,6 +34,13 @@ export interface RentalWindow {
   end: Date;
 }
 
+/** Serah terima lebih awal memperpanjang reservasi tanpa mengubah tarif atau jadwal. */
+export function effectiveStart(order: { status: string; startAt: Date; pickedUpAt: Date | null }) {
+  return order.status === "DIAMBIL" && order.pickedUpAt && order.pickedUpAt < order.startAt
+    ? order.pickedUpAt
+    : order.startAt;
+}
+
 /**
  * Unit terpakai bersamaan paling banyak per alat di dalam rentang yang diminta.
  *
@@ -53,22 +60,26 @@ export async function reservedUnits(
       order: {
         AND: [
           holdingOrderWhere(now),
-          { startAt: { lt: window.end } },
+          { OR: [
+            { startAt: { lt: window.end } },
+            { status: "DIAMBIL", pickedUpAt: { lt: window.end } },
+          ] },
           // DIAMBIL yang telat tetap dianggap berjalan sampai sekarang; disaring akurat di bawah
           { OR: [{ endAt: { gt: window.start } }, { status: "DIAMBIL" }] },
           ...(options.excludeOrderId ? [{ id: { not: options.excludeOrderId } }] : []),
         ],
       },
     },
-    select: { itemId: true, quantity: true, order: { select: { status: true, startAt: true, endAt: true } } },
+    select: { itemId: true, quantity: true, order: { select: { status: true, pickedUpAt: true, startAt: true, endAt: true } } },
   });
 
   const byItem = new Map<string, Booking[]>();
   for (const row of rows) {
+    const start = effectiveStart(row.order);
     const end = effectiveEnd(row.order.status, row.order.endAt, now);
-    if (!(row.order.startAt < window.end && end > window.start)) continue;
+    if (!(start < window.end && end > window.start)) continue;
     const clipped: Booking = {
-      start: row.order.startAt > window.start ? row.order.startAt : window.start,
+      start: start > window.start ? start : window.start,
       end: end < window.end ? end : window.end,
       quantity: row.quantity,
     };

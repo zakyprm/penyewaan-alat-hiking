@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CategoryIcon } from "@/components/catalog/category-icon";
+import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api-client";
@@ -94,10 +94,10 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 p-4">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                {item.image ? (
+                {item.image && !isSampleImage(item.image) ? (
                   <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
                 ) : (
-                  <CategoryIcon slug="" className="absolute inset-0 m-auto size-6 text-primary/40" />
+                  <GearPlate name={item.itemName} />
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -146,7 +146,11 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
           ) : (
             <>
               <Wallet className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada).
+              {order.depositRefunded > 0
+                ? `Deposit yang sudah dikembalikan: ${formatRupiah(order.depositRefunded)}.`
+                : order.status === "SELESAI" && order.depositTotal > 0
+                  ? "Deposit telah digunakan untuk membayar denda."
+                  : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
             </>
           )}
         </p>
