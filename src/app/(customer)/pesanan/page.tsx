@@ -1,6 +1,7 @@
 import { PackageSearch } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { OrderStatusBadge } from "@/components/order/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -15,7 +16,10 @@ export default async function MyOrdersPage() {
 
   return (
     <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8">
-      <h1 className="font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl">Pesanan saya</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl">Pesanan saya</h1>
+        <SignOutButton className="min-h-11" />
+      </div>
 
       {orders.length === 0 ? (
         <div className="grid justify-items-center gap-3 border-y px-4 py-16 text-center">
