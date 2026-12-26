@@ -1,174 +1,215 @@
 # Penyewaan Alat Hiking
 
-Web aplikasi penyewaan alat hiking untuk satu toko: pelanggan bisa melihat katalog, cek ketersediaan per tanggal, dan menyewa online atau bayar di toko. Admin mengelola alat, kategori, pesanan, sewa walk-in, pengembalian, denda, dan jaminan.
+> **Prototype fungsional / MVP portofolio · Belum diluncurkan secara komersial.**
 
-Proyek portofolio yang dibangun API-first (lihat [Arsitektur](#arsitektur)), dengan cakupan test menyeluruh dan sudah deploy ke produksi.
+Aplikasi web penyewaan perlengkapan hiking untuk satu toko yang menghubungkan katalog pelanggan dengan operasional admin. Pelanggan dapat mencari alat, mengecek stok pada tanggal sewa, dan membuat pesanan. Admin dapat mengelola inventaris, transaksi sewa, pengambilan, pengembalian, denda, serta jaminan.
 
-**Demo:** _(isi dengan domain Vercel Anda)_
-**Akun demo:**
-| Peran | Email | Password |
-|---|---|---|
-| Admin | lihat environment variable `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` di deployment Anda | — |
+**[Lihat demo web](https://penyewaan-alat-hiking.vercel.app/)** · [Arsitektur](#arsitektur) · [Hasil pengujian](#pengujian-dan-validasi) · [Setup lokal](#setup-lokal)
 
-## Fitur
+Demo publik di Vercel menggunakan inventaris contoh. Istilah Production merujuk pada lingkungan deployment utama. Aplikasi masih merupakan proyek demonstrasi teknis dan tidak ditujukan untuk menerima transaksi komersial nyata. Foto referensi dan data simulasi tidak merepresentasikan stok toko sungguhan. Akses admin tidak dipublikasikan. Untuk mencoba alur admin, jalankan proyek secara lokal dengan akun seed milik sendiri.
 
-**Pelanggan**
-- Katalog alat dengan pencarian, filter kategori/harga, dan filter ketersediaan per rentang tanggal.
-- Keranjang dengan kalkulasi harga real-time (harga/hari × jumlah hari × jumlah unit).
-- Checkout: pilih jaminan (Deposit Uang atau KTP fisik) dan metode bayar (Midtrans Snap online, atau bayar di toko).
-- Riwayat pesanan, detail status, dan bayar ulang untuk pesanan yang belum lunas.
+## Latar belakang
 
-**Admin**
-- Kelola alat dan kategori (foto, harga, stok, visibilitas publik/internal).
-- Kelola pesanan: konfirmasi pembayaran manual, serahkan alat, terima/kembalikan jaminan, batalkan.
-- Sewa walk-in: buat pesanan untuk pelanggan yang datang langsung ke toko, termasuk "tambah alat cepat" untuk alat yang belum ada di katalog.
-- Pengembalian alat dengan pratinjau denda telat real-time dan penyelesaian jaminan (refund deposit / tagih kekurangan / kembalikan KTP).
-- Dashboard: pendapatan, unit tersewa, pengambilan/pengembalian hari ini, pesanan terlambat, 5 alat terpopuler, dengan filter periode.
-- Kelola pelanggan: cari pelanggan, lihat riwayat dan total denda.
-- Pengaturan toko: grace period, persentase denda, jam operasional, batas waktu bayar.
+Usaha rental perlu memastikan alat tersedia selama periode sewa, mencatat jaminan dan pembayaran, serta mengetahui status setiap pesanan sampai alat kembali. Proyek ini mengeksplorasi bagaimana alur tersebut dapat dipusatkan dalam satu aplikasi dengan aturan bisnis yang konsisten, antarmuka yang mudah digunakan, dan pemisahan data pengembangan dari data deployment utama.
+
+**Tujuan portofolio**
+
+- Membangun aplikasi full-stack dengan alur bisnis penyewaan yang dapat diuji dari awal hingga akhir.
+- Menerapkan logika ketersediaan berbasis tanggal, kalkulasi harga, denda, dan penyelesaian jaminan.
+- Menunjukkan penggunaan database relasional, autentikasi berbasis peran, REST API, dan deployment berkelanjutan.
+- Mengembangkan UI responsif dan menggunakan pengujian otomatis untuk menjaga kualitas perubahan.
+
+## Fitur utama
+
+| Area | Fitur |
+|---|---|
+| Pelanggan | Katalog, pencarian, filter kategori/harga/tanggal, detail alat, cek stok, keranjang dan estimasi biaya. |
+| Checkout | Pilihan deposit uang atau KTP fisik sesuai aturan alat, pembayaran di toko dan integrasi Midtrans Snap. |
+| Akun | Registrasi, login, riwayat/detail pesanan sendiri, pembatalan sesuai status, bayar ulang, dan logout. |
+| Inventaris admin | Kelola alat, foto, kategori, harga, stok, status aktif, serta visibilitas publik/internal. |
+| Operasional sewa | Pesanan online dan sewa walk-in (termasuk pelanggan tamu dan tambah alat cepat), pencatatan pembayaran, penyerahan dan pengembalian alat. |
+| Denda dan jaminan | Kalkulasi keterlambatan, denda kerusakan/kehilangan, pengembalian deposit, tagih kekurangan atau pengembalian KTP. |
+| Dashboard | Ringkasan pesanan, unit tersewa, jadwal ambil/kembali, pesanan terlambat, pendapatan serta alat terpopuler berdasarkan periode. |
+| Pelanggan dan pengaturan | Pencarian pelanggan, riwayat sewa, total denda, jam operasional, toleransi keterlambatan dan batas waktu pembayaran. |
+
+Alur utama yang telah disimulasikan di lingkungan Preview meliputi pemilihan alat → checkout → pencatatan pembayaran di toko → pengambilan → pengembalian → penyelesaian deposit. Sewa walk-in dan pembatalan pesanan juga diuji di Preview tanpa pembayaran sungguhan.
+
+## Redesign antarmuka
+
+Redesign menggunakan pendekatan visual katalog outdoor dengan perhatian pada hierarki informasi, konsistensi komponen, aksesibilitas dasar, dan keterbacaan. Rancangan mengacu pada prinsip [Impeccable](https://github.com/pbakaus/impeccable) untuk menghindari tampilan generik yang kurang sesuai dengan konteks produk.
+
+| Area | Hasil redesign |
+|---|---|
+| Beranda dan katalog | Tipografi editorial, warna hijau hutan, kartu alat dengan hierarki nama/kategori/harga, foto produk dan navigasi lebih terarah. |
+| Detail alat dan keranjang | Tata letak informasi sewa, kontrol jumlah, tanggal, harga, stok dan ringkasan biaya yang konsisten. |
+| Mobile | Kontrol sentuh, filter dalam dialog, katalog responsif dan navigasi admin melalui menu mobile. |
+| Dashboard admin | Penyajian ringkasan operasional, daftar pesanan, inventaris, pelanggan dan riwayat perubahan yang lebih ringkas. |
+| Foto inventaris | 15 alat publik dan 2 alat internal memiliki foto referensi fotorealistis WebP yang dihasilkan AI. Foto contoh diberi label di katalog dan detail. Foto asli yang diunggah admin tetap diprioritaskan. |
+
+Perubahan desain dan perbaikan alur bisnis dapat ditelusuri pada [Pull Request #2](https://github.com/zakyprm/penyewaan-alat-hiking/pull/2). PR tersebut telah di-merge ke `main` setelah pengujian Preview.
 
 ## Arsitektur
 
 ```mermaid
-flowchart LR
-  subgraph Klien
-    W[Web - Next.js pages]
-    M[Mobile - Expo, fase berikutnya]
-  end
-  subgraph Server[Next.js di Vercel]
-    API[Route Handlers /api/v1]
-    SVC[Service layer - logika bisnis]
-    AUTH[Better Auth]
-  end
-  DB[(PostgreSQL - Neon)]
-  MT[Midtrans Snap]
-  BLOB[Vercel Blob - foto alat]
-  CRON[Vercel Cron]
-
-  W --> API
-  M --> API
-  W --> AUTH
-  M --> AUTH
-  API --> SVC --> DB
-  SVC --> MT
-  MT -- webhook --> API
-  CRON --> API
-  API --> BLOB
+flowchart TD
+  WEB[Web Next.js] --> API[REST API v1]
+  WEB --> SVC[Service layer]
+  WEB --> AUTH[Better Auth]
+  API --> SVC
+  AUTH --> DB[(PostgreSQL / Neon)]
+  SVC --> DOMAIN[Domain logic]
+  SVC --> DB
+  SVC --> MT[Midtrans Snap]
+  MT -->|Webhook| API
+  CRON[Vercel Cron] --> API
+  API --> BLOB[Vercel Blob]
 ```
 
-Prinsip utama:
-- **API-first** — semua logika bisnis ada di service layer (`src/server/services`), dibuka lewat Route Handlers `/api/v1/*`. Halaman web memanggil service yang sama, jadi mobile app nanti tidak butuh backend baru.
-- **Logika murni terpisah** — perhitungan biaya, hari sewa, denda, dan transisi status ditulis sebagai fungsi murni tanpa akses database di `src/lib/domain`, sehingga mudah diuji secara terisolasi.
-- **Satu sumber validasi** — skema Zod di `src/lib/validation` dipakai bersama oleh form, API, dan (nanti) mobile.
-
-Detail lengkap ada di [`.kiro/specs/penyewaan-alat-hiking/design.md`](.kiro/specs/penyewaan-alat-hiking/design.md), termasuk skema database, alur checkout/return, dan keputusan implementasi per fitur.
+- **API-first.** Aturan bisnis di `src/server/services` diakses melalui Route Handlers `/api/v1/*` dan dipakai juga oleh halaman web. Pemisahan ini memungkinkan klien tambahan di masa depan, termasuk mobile app. Aplikasi Expo belum diimplementasikan.
+- **Domain logic terisolasi.** Perhitungan harga, hari sewa, denda, ketersediaan, settlement dan transisi status berada di `src/lib/domain`, sehingga dapat diuji tanpa database.
+- **Validasi bersama.** Skema Zod di `src/lib/validation` digunakan oleh form dan API.
+- **Autentikasi dan otorisasi.** Better Auth mengelola sesi. Pemeriksaan role admin dan kepemilikan pesanan diterapkan di server. Pengujian Preview membuktikan akun pelanggan biasa ditolak saat mengakses halaman admin atau pesanan milik akun lain.
+- **Pemisahan lingkungan.** Pengembangan lokal, Preview, dan deployment utama menggunakan konfigurasi terpisah. Integration test memakai database sementara dengan nama yang berakhiran `_test`.
 
 ### Stack teknis
 
-| Layer | Pilihan |
+| Layer | Teknologi |
 |---|---|
-| Framework | Next.js 16 (App Router) + TypeScript |
-| UI | Tailwind CSS + shadcn/ui, ikon lucide-react |
-| Form | react-hook-form + Zod |
-| Data fetching klien | TanStack Query |
-| State keranjang | Zustand + persist (localStorage) |
-| Database | PostgreSQL (Docker lokal / Neon di produksi) |
-| ORM | Prisma 7 |
-| Auth | Better Auth (email/password + Google opsional) |
+| Framework | Next.js 16 (App Router), TypeScript |
+| UI | Tailwind CSS, shadcn/ui, Lucide |
+| Form dan validasi | React Hook Form, Zod |
+| Data fetching dan state | TanStack Query, Zustand (keranjang di localStorage perangkat) |
+| Database dan ORM | PostgreSQL, Neon, Prisma 7 |
+| Autentikasi | Better Auth (email/password; Google opsional) |
 | Pembayaran | Midtrans Snap |
-| Penyimpanan foto | Folder lokal (dev) / Vercel Blob dengan OIDC (produksi) |
-| Tanggal & zona waktu | date-fns + @date-fns/tz (Asia/Jakarta) |
-| Test | Vitest — unit (domain) + integrasi (service, butuh Postgres) |
-| Deploy | Vercel + Neon, Vercel Cron |
+| Penyimpanan foto | Folder lokal untuk development, Vercel Blob untuk deployment |
+| Waktu | date-fns, @date-fns/tz, Asia/Jakarta |
+| Testing dan CI | Vitest, PostgreSQL sementara, GitHub Actions |
+| Deployment | Vercel, Neon, Vercel Cron |
 
-## Setup Lokal
+## Pengujian dan validasi
+
+### Test otomatis
+
+Hasil pengujian sebelum merge PR #2 ([GitHub Actions run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/51992696986), commit `27ec7ca`).
+
+| Pengujian | Hasil |
+|---|---:|
+| Unit test (17 file) | 196/196 lulus |
+| Integration test PostgreSQL (10 file) | 110/110 lulus |
+| Total | **306/306 lulus** |
+| TypeScript type check | Lulus |
+| Vercel build | Lulus |
+
+Unit test mencakup validasi, kalkulasi harga dan denda, ketersediaan, jaminan, penyelesaian pesanan, transisi status, utilitas serta integrasi pembayaran pada level yang dapat dimock. Integration test mencakup katalog, keranjang, pesanan pelanggan, pembayaran, pesanan admin, pengembalian, sewa manual, pelanggan dan dashboard menggunakan PostgreSQL terisolasi.
+
+Workflow [Regression checks](.github/workflows/regression.yml) menjalankan `npm test`, `npm run typecheck`, dan `npm run test:int` pada pull request menuju `main`. Workflow juga bisa dijalankan secara manual melalui GitHub Actions ketika tersedia. Hasil di atas merupakan snapshot pengujian pada commit tersebut, sehingga status run terkini dapat berbeda.
+
+### Regresi browser dan smoke test
+
+| Lingkungan | Skenario yang diverifikasi |
+|---|---|
+| Preview | Registrasi, login/logout, pencarian, stok, keranjang, checkout, pembayaran simulasi di toko, penyerahan, pengembalian/refund simulasi, sewa manual dengan alat internal, pembatalan, CRUD alat, validasi kategori duplikat, isolasi pesanan pelanggan dan pembatasan akses admin. |
+| Production (setelah merge `dc65af9`) | Beranda, seluruh 15 detail produk dan foto katalog, pencarian/filter, pengecekan stok, kalkulasi keranjang, tampilan checkout tanpa membuat pesanan, formulir autentikasi, redirect tamu, 8 modul utama admin, filter inventaris, laporan periode dan navigasi. |
+| Responsif | Smoke test Production pada desktop 1280 piksel dan mobile 390 piksel. Sebanyak 16 halaman utama diuji di mobile, termasuk modul admin dan detail alat, tanpa overflow horizontal yang teramati. Checkout mobile juga diverifikasi tanpa submit. |
+
+Smoke test Production dilakukan tanpa membuat akun, pesanan, transaksi, pembayaran/refund, atau mengubah data pelanggan, inventaris dan pengaturan toko. Keranjang sementara di browser dikosongkan kembali. Saat pemeriksaan, Production belum memiliki pesanan atau pelanggan terdaftar pada daftar admin, sehingga halaman detail keduanya tidak diuji dengan data nyata. Alur tersebut telah diperiksa memakai data dummy di Preview.
+
+### Batasan dan kesiapan launching
+
+Prototype ini sudah dapat didemonstrasikan, namun masih memerlukan pekerjaan berikut sebelum digunakan secara komersial.
+
+- [ ] Data inventaris aktual, foto produk asli dan informasi toko yang terverifikasi.
+- [ ] Pengujian Midtrans production secara menyeluruh, webhook dan rekonsiliasi pembayaran/refund nyata. Google OAuth dan unggah foto ke storage eksternal juga belum diuji langsung pada deployment akhir.
+- [ ] Pengujian lengkap CRUD kategori dan penyimpanan pengaturan toko melalui browser.
+- [ ] Audit keamanan lanjutan, rate limiting, pengendalian akses, backup/restore database, monitoring, penanganan insiden dan pengujian beban.
+- [ ] Ketentuan penyewaan, privasi data pelanggan dan prosedur operasional toko yang sesuai kebutuhan bisnis.
+- [ ] Uji penerimaan pengguna nyata sebelum peluncuran.
+
+Kelulusan test yang tersedia merupakan bukti untuk skenario yang diuji. Hasil tersebut belum membuktikan kesiapan operasional komersial atau bahwa setiap potensi bug telah dieliminasi.
+
+## Setup lokal
 
 ### Prasyarat
-- Node.js ≥ 24 (lihat `.nvmrc`)
-- Docker Desktop (untuk PostgreSQL lokal)
 
-### Langkah
+- Node.js ≥ 24 (lihat `.nvmrc`).
+- Docker dengan Docker Compose untuk PostgreSQL lokal dan database test.
+
+### Menjalankan aplikasi
 
 ```bash
-# 1. Install dependency
-npm install
-
-# 2. Salin dan isi environment variable
+git clone https://github.com/zakyprm/penyewaan-alat-hiking.git
+cd penyewaan-alat-hiking
 cp .env.example .env
-# Isi minimal: BETTER_AUTH_SECRET (generate: npx @better-auth/cli secret)
-# Nilai DATABASE_URL default sudah cocok dengan docker-compose.yml
+```
 
-# 3. Jalankan PostgreSQL lokal
+Isi `.env` dengan konfigurasi lokal. Buat nilai `BETTER_AUTH_SECRET` acak minimal 32 karakter (misalnya menggunakan `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`), atur `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` sendiri, serta pastikan URL database mengarah ke PostgreSQL lokal. Jangan commit file `.env` atau menggunakan kredensial demo pada lingkungan publik.
+
+```bash
+npm ci
 npm run db:up
-
-# 4. Migrasi + seed data awal (kategori, alat contoh, akun admin)
 npm run db:migrate
 npm run db:seed
-
-# 5. Jalankan dev server
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Login admin dengan `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` dari `.env` (default: `admin@sewahiking.test` / `admin12345`).
+Buka [http://localhost:3000](http://localhost:3000). Gunakan kredensial seed dari `.env` lokal untuk masuk sebagai admin.
 
-### Test
+### Menjalankan pengujian lokal
 
 ```bash
-npm test              # unit test (domain, validasi, utilitas)
-npm run test:int      # integration test (service layer, butuh Postgres jalan)
+npm test
+npm run db:up
+npm run test:int
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-## Deploy ke Produksi
+Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan ke database pengujian yang namanya berakhiran `_test`, sesuai pengaman pada test setup. Jangan arahkan test ke database Preview atau Production. `npm run lint` merupakan pemeriksaan lokal tambahan dan tidak termasuk hasil workflow 306 test di atas.
 
-Stack produksi: **Vercel** (hosting + cron + Blob storage) dan **Neon** (PostgreSQL serverless).
+## Deployment demo
 
-1. **Database**: buat project Neon (lewat dashboard Neon, atau Vercel Marketplace di tab Storage project Anda), salin connection string **pooled** ke `DATABASE_URL`.
-2. **Foto alat**: buat Blob store di tab Storage project Vercel, pilih akses **Public**. Vercel menghubungkan store lewat OIDC secara otomatis — tidak perlu `BLOB_READ_WRITE_TOKEN` manual (lihat komentar di `src/server/storage.ts`).
-3. **Environment variable** di Vercel (Settings → Environment Variables) — isi semua variabel yang ada di `.env.example`, kecuali variabel Blob (otomatis). `NEXT_PUBLIC_APP_URL` dan `BETTER_AUTH_URL` harus domain produksi yang stabil, bukan URL deployment preview.
-4. **Migrasi + seed** ke database produksi (dari lokal, dengan `DATABASE_URL` mengarah ke Neon):
-   ```bash
-   npx vercel link
-   npx vercel env pull .env.production.local --environment production
-   # jalankan dengan DATABASE_URL dari file itu:
-   npx prisma migrate deploy
-   npx tsx prisma/seed.ts
-   ```
-5. **Cron kedaluwarsa pesanan** — sudah terkonfigurasi di `vercel.json` (1x/hari, sesuai limit Vercel Hobby plan). Ketersediaan alat tetap real-time karena dicek ulang setiap ada akses pesanan langsung, tidak menunggu cron.
+Deployment utama menggunakan Vercel dan Neon. Perubahan melalui branch pengembangan dan pull request mendapat deployment Preview untuk diperiksa sebelum merge. Gunakan database dan secret berbeda untuk Preview dan Production. Jangan memindahkan akun atau data transaksi simulasi dari Preview ke Production.
 
-## Struktur Proyek
+1. Siapkan PostgreSQL di Neon dan konfigurasi connection string pooled `DATABASE_URL` pada environment Vercel yang sesuai.
+2. Jika memakai foto unggahan, hubungkan Vercel Blob dengan akses Public sesuai konfigurasi project dan `src/server/storage.ts` (OIDC). Foto contoh dalam repository tidak memerlukan Blob.
+3. Isi environment variables berdasarkan [`.env.example`](.env.example), termasuk secret Better Auth dan URL aplikasi yang sesuai dengan lingkungan deployment. Google OAuth, Midtrans dan cron perlu konfigurasi sendiri apabila fitur terkait akan diaktifkan. Midtrans menggunakan mode sandbox secara default; jangan aktifkan pembayaran production untuk demo portofolio.
+4. Terapkan migrasi dengan `npx prisma migrate deploy` hanya setelah memverifikasi database tujuan dan memiliki backup. Jalankan seed hanya pada database demonstrasi yang memang kosong atau sengaja disiapkan untuk data contoh.
+5. Cron kedaluwarsa pesanan dikonfigurasi di [`vercel.json`](vercel.json). Ketersediaan tetap harus diperiksa melalui aplikasi saat pemesanan.
 
-```
+## Struktur proyek
+
+```text
 src/
-  app/                    # routes (App Router)
-    (public)/             # katalog, detail alat, keranjang
-    (customer)/           # checkout, pesanan saya (butuh login)
-    (auth)/               # masuk, daftar
-    admin/                # panel admin
-    api/v1/               # Route Handlers (REST, dipakai web & mobile nanti)
-  components/             # komponen UI per area (admin, catalog, checkout, ui/ dari shadcn)
+  app/
+    (public)/             # Beranda, katalog, detail alat, keranjang
+    (customer)/           # Checkout dan pesanan pelanggan
+    (auth)/               # Login dan registrasi
+    admin/                # Dashboard dan operasional admin
+    api/v1/               # REST Route Handlers
+  components/             # Komponen UI per area
   lib/
-    domain/               # logika bisnis murni: pricing, fine, settlement, availability, dst
-    validation/           # skema Zod bersama (form + API)
+    domain/               # Logika bisnis murni
+    validation/           # Skema Zod
   server/
-    services/             # service layer: orkestrasi domain + Prisma
+    services/             # Orkestrasi domain dan Prisma
     auth.ts, db.ts, http.ts, storage.ts, midtrans.ts
+  test/                   # Setup pengujian
 prisma/
   schema.prisma
+  migrations/
   seed.ts
+public/images/sample-gear/ # Foto referensi inventaris dummy
+.github/workflows/        # GitHub Actions
 ```
 
-## Dokumentasi Lengkap
+## Dokumentasi dan proses pengembangan
 
-Proses requirement → design → implementasi bertahap ada di `.kiro/specs/penyewaan-alat-hiking/`:
-- [`requirements.md`](.kiro/specs/penyewaan-alat-hiking/requirements.md) — user story dan acceptance criteria.
-- [`design.md`](.kiro/specs/penyewaan-alat-hiking/design.md) — arsitektur, skema database, keputusan implementasi per fitur.
-- [`tasks.md`](.kiro/specs/penyewaan-alat-hiking/tasks.md) — daftar task implementasi.
+Dokumentasi requirement, desain, dan implementasi bertahap tersedia pada `.kiro/specs/penyewaan-alat-hiking/`.
 
-## Catatan
+- [Requirements](.kiro/specs/penyewaan-alat-hiking/requirements.md) — user story dan acceptance criteria.
+- [Design](.kiro/specs/penyewaan-alat-hiking/design.md) — arsitektur, skema database, alur sewa dan keputusan desain.
+- [Tasks](.kiro/specs/penyewaan-alat-hiking/tasks.md) — daftar pekerjaan implementasi.
 
-- Foto alat pada data seed adalah placeholder (`placehold.co`), bukan foto asli — silakan upload foto sungguhan lewat panel admin.
-- Midtrans berjalan di mode sandbox secara default. Untuk transaksi produksi sungguhan, perlu akun Midtrans production yang sudah diverifikasi.
-- Proyek ini dibangun sebagai latihan/portofolio dengan bantuan AI pair-programming (Kiro), dengan requirement, keputusan desain, dan review tetap dikendalikan manusia.
+Proyek portofolio ini dikembangkan dengan dukungan AI pair programming, termasuk Kiro dan Codex untuk implementasi, audit desain, dan pengujian. Requirement, keputusan desain, peninjauan hasil, serta persetujuan merge tetap berada dalam kendali pengembang.
