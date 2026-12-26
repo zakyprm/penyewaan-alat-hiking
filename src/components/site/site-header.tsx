@@ -8,14 +8,15 @@ export async function SiteHeader() {
   const user = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-2 flex items-center gap-2 font-semibold text-primary">
-          <Mountain className="size-5" aria-hidden="true" />
-          <span>Sewa Alat Hiking</span>
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4">
+        <Link href="/" className="flex items-center gap-2 font-serif text-lg leading-none font-bold md:mr-2 md:text-xl text-primary">
+          <Mountain className="size-6 shrink-0" aria-hidden="true" />
+          <span className="hidden min-[420px]:inline">Sewa Alat Hiking</span>
+          <span className="sr-only min-[420px]:hidden">Sewa Alat Hiking</span>
         </Link>
 
-        <nav aria-label="Menu utama" className="hidden items-center gap-1 text-sm sm:flex">
+        <nav aria-label="Menu utama" className="hidden items-center gap-1 text-sm md:flex">
           <Link href="/alat" className="rounded-md px-3 py-1.5 font-medium hover:bg-muted">
             Katalog
           </Link>
@@ -25,24 +26,24 @@ export async function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          <Button asChild variant="ghost" className="sm:hidden">
+          <Button asChild variant="ghost" className="md:hidden">
             <Link href="/alat">Katalog</Link>
           </Button>
           <CartButton />
           {user ? (
             <>
               {user.role === "ADMIN" && (
-                <Button asChild variant="ghost" size="icon" className="sm:w-auto sm:px-2.5">
+                <Button asChild variant="ghost" size="icon" className="md:w-auto md:px-2.5">
                   <Link href="/admin" aria-label="Admin">
                     <LayoutDashboard />
-                    <span className="hidden sm:inline">Admin</span>
+                    <span className="hidden md:inline">Admin</span>
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="ghost" size="icon" className="sm:w-auto sm:px-2.5">
+              <Button asChild variant="ghost" size="icon" className="md:w-auto md:px-2.5">
                 <Link href="/pesanan" aria-label="Pesanan saya">
                   <UserRound />
-                  <span className="hidden sm:inline">Pesanan</span>
+                  <span className="hidden md:inline">Pesanan</span>
                 </Link>
               </Button>
             </>

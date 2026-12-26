@@ -65,7 +65,7 @@ export default async function ItemDetailPage({ params, searchParams }: PageProps
         <div className="grid content-start gap-6">
           <div className="grid gap-2">
             <p className="text-sm font-medium text-earth">{item.categoryName}</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{item.name}</h1>
+            <h1 className="font-serif text-3xl font-bold tracking-tight text-balance wrap-anywhere sm:text-4xl">{item.name}</h1>
             <p className="text-lg">
               <span className="font-semibold text-primary">{formatRupiah(item.pricePerDay)}</span>
               <span className="text-muted-foreground"> / hari</span>
