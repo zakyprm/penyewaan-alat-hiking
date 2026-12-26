@@ -146,7 +146,11 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
           ) : (
             <>
               <Wallet className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada).
+              {order.depositRefunded > 0
+                ? `Deposit yang sudah dikembalikan: ${formatRupiah(order.depositRefunded)}.`
+                : order.status === "SELESAI" && order.depositTotal > 0
+                  ? "Deposit telah digunakan untuk membayar denda."
+                  : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
             </>
           )}
         </p>

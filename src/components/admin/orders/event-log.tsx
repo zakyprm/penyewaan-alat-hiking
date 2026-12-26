@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
 
 const EVENT_LABEL: Record<string, string> = {
@@ -17,11 +17,13 @@ const EVENT_LABEL: Record<string, string> = {
 const FIELDS: Record<string, string> = {
   status: "Status", source: "Sumber", paymentMethod: "Pembayaran", guaranteeType: "Jaminan",
   from: "Dari", to: "Menjadi", reason: "Alasan", note: "Catatan", channel: "Kanal",
+  lateDays: "Hari terlambat", lateFine: "Denda keterlambatan", manualCharges: "Denda tambahan",
   amount: "Jumlah", purpose: "Tujuan", type: "Jenis", quantity: "Jumlah unit",
 };
 
 const VALUES: Record<string, string> = {
-  ONLINE: "Online", WALK_IN: "Langsung di toko", BAYAR_DI_TOKO: "Bayar di toko",
+  TUNAI: "Tunai", TRANSFER: "Transfer", REFUND_DEPOSIT: "Pengembalian deposit", DENDA: "Denda",
+  SEWA_DAN_DEPOSIT: "Sewa dan deposit", ONLINE: "Online", WALK_IN: "Langsung di toko", BAYAR_DI_TOKO: "Bayar di toko",
   DEPOSIT: "Deposit uang", KTP: "KTP", DIKONFIRMASI: "Dikonfirmasi", DIAMBIL: "Diambil",
   DIKEMBALIKAN: "Dikembalikan", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan",
   MENUNGGU_PEMBAYARAN: "Menunggu pembayaran",
@@ -29,6 +31,7 @@ const VALUES: Record<string, string> = {
 
 function describeField(key: string, value: unknown) {
   const label = FIELDS[key] ?? key.replace(/([A-Z])/g, " $1").trim();
+  if (typeof value === "number" && ["amount", "lateFine"].includes(key)) return `${label}: ${formatRupiah(value)}`;
   const text = typeof value === "string" && Object.hasOwn(VALUES, value) ? VALUES[value] : String(value);
   return `${label}: ${text}`;
 }

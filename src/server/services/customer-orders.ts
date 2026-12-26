@@ -123,6 +123,9 @@ export async function getCustomerOrder(userId: string, code: string, now = new D
     totalDue: order.rentalSubtotal + order.depositTotal,
     paymentDueAt: order.paymentDueAt,
     rentalPaid,
+    depositRefunded: order.payments
+      .filter((p) => p.purpose === "REFUND_DEPOSIT" && p.status === "LUNAS")
+      .reduce((total, p) => total + p.amount, 0),
     cancelReason: order.cancelReason,
     note: order.note,
     createdAt: order.createdAt,

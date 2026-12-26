@@ -204,8 +204,25 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
 export async function recordManualPayment(orderId: string, admin: SessionUser, input: RecordPaymentInput, now = new Date()) {
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
-    const order = await tx.order.findUnique({ where: { id: orderId } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: detailInclude });
     if (!order) throw new DomainError("TIDAK_DITEMUKAN", "Pesanan tidak ditemukan.");
+    if (order.status === "SELESAI" || order.status === "DIBATALKAN") {
+      throw new DomainError("TRANSISI_TIDAK_VALID", "Pesanan sudah ditutup.");
+    }
+    if (input.purpose === "SEWA_DAN_DEPOSIT") {
+      if (rentalPaidOf(order)) throw new DomainError("TRANSISI_TIDAK_VALID", "Sewa sudah lunas.");
+      if (input.amount !== order.rentalSubtotal + order.depositTotal) {
+        throw new DomainError("VALIDASI_GAGAL", "Nominal harus sesuai total sewa dan deposit.");
+      }
+    }
+    if (input.purpose === "REFUND_DEPOSIT") {
+      if (order.status !== "DIKEMBALIKAN" || !rentalPaidOf(order) || depositSettledOf(order)) {
+        throw new DomainError("TRANSISI_TIDAK_VALID", "Tidak ada deposit yang dapat dikembalikan.");
+      }
+      if (input.amount !== order.depositTotal - netChargesOf(order)) {
+        throw new DomainError("VALIDASI_GAGAL", "Nominal harus sesuai sisa deposit.");
+      }
+    }
 
     const payment = await tx.payment.create({
       data: { orderId, purpose: input.purpose, channel: input.channel, amount: input.amount, status: "LUNAS", paidAt: now, recordedById: admin.id },

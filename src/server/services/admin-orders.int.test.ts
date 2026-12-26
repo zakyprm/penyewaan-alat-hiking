@@ -213,3 +213,13 @@ describe("Pengambilan sebelum jadwal", () => {
     expect((await getAdminOrder(order.id)).status).toBe("DIKONFIRMASI");
   });
 });
+
+it("menolak pelunasan parsial, pembayaran ganda, serta refund sebelum kembali", async () => {
+  const order = await orderWith();
+  const input = { purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue } as const;
+  await expect(recordManualPayment(order.id, ADMIN, { ...input, amount: 1 }, now)).rejects.toMatchObject({ code: "VALIDASI_GAGAL" });
+  await recordManualPayment(order.id, ADMIN, input, now);
+  await expect(recordManualPayment(order.id, ADMIN, input, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+  await expect(recordManualPayment(order.id, ADMIN, { ...input, purpose: "REFUND_DEPOSIT" }, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+  expect((await getAdminOrder(order.id)).payments).toHaveLength(1);
+});

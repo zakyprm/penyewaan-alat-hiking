@@ -109,7 +109,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
           <Card>
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Pembayaran</CardTitle>
-              {order.status !== "DIBATALKAN" && (
+              {order.status !== "DIBATALKAN" && order.status !== "SELESAI" && (
                 <PaymentForm orderId={order.id} defaultPurpose={order.rentalPaid ? "DENDA" : "SEWA_DAN_DEPOSIT"} />
               )}
             </CardHeader>
@@ -129,12 +129,12 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
                   {order.payments.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
                       <div>
-                        <p>{CHANNEL_LABEL[p.channel]}</p>
+                        <p>{p.purpose === "REFUND_DEPOSIT" ? "Pengembalian deposit" : p.purpose === "DENDA" ? "Denda" : "Sewa dan deposit"} · {CHANNEL_LABEL[p.channel]}</p>
                         <p className="text-xs text-muted-foreground">
                           {PAYMENT_STATUS_LABEL[p.status]} · {formatDateTime(p.createdAt)}
                         </p>
                       </div>
-                      <p className="font-medium tabular-nums">{formatRupiah(p.amount)}</p>
+                      <p className="font-medium tabular-nums">{p.purpose === "REFUND_DEPOSIT" ? "−" : ""}{formatRupiah(p.amount)}</p>
                     </li>
                   ))}
                 </ul>
