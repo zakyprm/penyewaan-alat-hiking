@@ -25,7 +25,7 @@ export function CatalogFilters({ query, categories, idPrefix, stickyActions }: P
   const id = (name: string) => `${idPrefix}${name}`;
   const clearFilters = (
     <Button asChild variant="outline" className="min-h-11">
-      <Link href="/alat">{stickyActions ? "Hapus filter" : "Reset"}</Link>
+      <Link href="/alat">Hapus filter</Link>
     </Button>
   );
 
