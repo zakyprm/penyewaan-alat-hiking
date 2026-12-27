@@ -7,9 +7,11 @@ import {
   getSettlementPreview,
   pickupOrder,
   recordManualPayment,
+  reportOrderLoss,
   returnOrder,
   updateGuaranteeStatus,
 } from "./admin-orders";
+import { getAvailability } from "./availability";
 import { createOrder } from "./orders";
 
 const now = wib("2030-01-10T10:00");
@@ -187,5 +189,59 @@ describe("getSettlementPreview & completeOrder (Req 11.4–11.6)", () => {
     await recordManualPayment(order.id, ADMIN, { purpose: "REFUND_DEPOSIT", channel: "TUNAI", amount: 100_000 }, now);
     await completeOrder(order.id, ADMIN, now);
     await expect(cancelOrderByAdmin(order.id, ADMIN, "coba batal", now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+  });
+});
+
+
+describe("reportOrderLoss", () => {
+  it("mencatat sepatu hilang, memakai deposit dan menyisakan tagihan tanpa pengembalian", async () => {
+    const order = await pickedUpOrder({ pricePerDay: 35_000, depositPerUnit: 150_000 });
+    const line = await db.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    const result = await reportOrderLoss(order.id, ADMIN, {
+      orderItemId: line.id, quantity: 1, previousLostQuantity: 0, amount: 500_000, note: "Pelanggan tidak bisa dihubungi",
+    }, now);
+
+    expect(result).toEqual({ status: "HILANG", coveredByDeposit: 150_000, amountToCollect: 350_000, refund: 0 });
+    const saved = await db.order.findUniqueOrThrow({ where: { id: order.id }, include: { charges: true } });
+    expect(saved).toMatchObject({ status: "HILANG", returnedAt: null });
+    expect(saved.charges).toEqual([expect.objectContaining({ type: "KEHILANGAN", orderItemId: line.id, amount: 500_000 })]);
+    expect(await db.item.findUnique({ where: { id: line.itemId } })).toMatchObject({ stock: 2 });
+    await expect(returnOrder(order.id, ADMIN, { charges: [] }, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
+
+    await expect(recordManualPayment(order.id, ADMIN, { purpose: "DENDA", channel: "TUNAI", amount: 350_001 }, now))
+      .rejects.toMatchObject({ code: "VALIDASI_GAGAL" });
+    await recordManualPayment(order.id, ADMIN, { purpose: "DENDA", channel: "TRANSFER", amount: 100_000 }, now);
+    expect(await getSettlementPreview(order.id)).toMatchObject({ amountToCollect: 250_000, coveredByDeposit: 150_000 });
+  });
+
+  it("kehilangan sebagian hanya mengurangi stok dan reservasi sebanyak unit hilang sekali", async () => {
+    const order = await pickedUpOrder({ quantity: 2 });
+    const line = await db.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    const input = { orderItemId: line.id, quantity: 1, previousLostQuantity: 0, amount: 300_000, note: "Satu unit hilang" };
+    const attempts = await Promise.allSettled([
+      reportOrderLoss(order.id, ADMIN, input, now),
+      reportOrderLoss(order.id, ADMIN, input, now),
+    ]);
+    expect(attempts.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+    const availability = await getAvailability([line.itemId], { start: now, end: wib("2030-01-11T10:00") }, { now });
+    expect(availability.get(line.itemId)).toMatchObject({ stock: 2, reserved: 1, available: 1 });
+    expect(await db.order.findUnique({ where: { id: order.id } })).toMatchObject({ status: "DIAMBIL", returnedAt: null });
+
+    await returnOrder(order.id, ADMIN, { returnedAt: wib("2026-09-28T12:00"), charges: [] });
+    const charges = await db.orderCharge.findMany({ where: { orderId: order.id } });
+    expect(charges.map((c) => `${c.type}:${c.amount}`).toSorted()).toEqual(["KEHILANGAN:300000", "TELAT:100000"]);
+    expect(await db.orderItem.findUnique({ where: { id: line.id } })).toMatchObject({ lostQuantity: 1 });
+  });
+
+  it("menolak kehilangan jika stok tidak cukup tanpa mencatat denda atau status", async () => {
+    const order = await pickedUpOrder();
+    const line = await db.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    await db.item.update({ where: { id: line.itemId }, data: { stock: 0 } });
+    await expect(reportOrderLoss(order.id, ADMIN, {
+      orderItemId: line.id, quantity: 1, previousLostQuantity: 0, amount: 50_000, note: "Unit hilang",
+    }, now)).rejects.toMatchObject({ code: "STOK_TIDAK_CUKUP" });
+    expect(await db.orderItem.findUnique({ where: { id: line.id } })).toMatchObject({ lostQuantity: 0 });
+    expect(await db.order.findUnique({ where: { id: order.id }, include: { charges: true } }))
+      .toMatchObject({ status: "DIAMBIL", charges: [] });
   });
 });

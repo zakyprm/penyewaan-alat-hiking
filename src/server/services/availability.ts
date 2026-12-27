@@ -70,7 +70,7 @@ export async function reservedUnits(
         ],
       },
     },
-    select: { itemId: true, quantity: true, order: { select: { status: true, pickedUpAt: true, startAt: true, endAt: true } } },
+    select: { itemId: true, quantity: true, lostQuantity: true, order: { select: { status: true, pickedUpAt: true, startAt: true, endAt: true } } },
   });
 
   const byItem = new Map<string, Booking[]>();
@@ -81,7 +81,7 @@ export async function reservedUnits(
     const clipped: Booking = {
       start: start > window.start ? start : window.start,
       end: end < window.end ? end : window.end,
-      quantity: row.quantity,
+      quantity: row.quantity - row.lostQuantity,
     };
     byItem.set(row.itemId, [...(byItem.get(row.itemId) ?? []), clipped]);
   }

@@ -105,6 +105,7 @@ async function upcomingBookings(itemId: string, now: Date) {
     },
     select: {
       quantity: true,
+      lostQuantity: true,
       order: { select: { id: true, code: true, customerName: true, status: true, pickedUpAt: true, startAt: true, endAt: true } },
     },
   });
@@ -117,7 +118,7 @@ async function upcomingBookings(itemId: string, now: Date) {
         // Pemakaian yang sudah lewat tidak relevan; mulai dihitung dari sekarang
         start: start < now ? now : start,
         end,
-        quantity: r.quantity,
+        quantity: r.quantity - r.lostQuantity,
         info: {
           orderId: r.order.id,
           code: r.order.code,
@@ -125,11 +126,11 @@ async function upcomingBookings(itemId: string, now: Date) {
           status: r.order.status,
           startAt: r.order.startAt,
           endAt: r.order.endAt,
-          quantity: r.quantity,
+          quantity: r.quantity - r.lostQuantity,
         } satisfies AffectedOrder,
       };
     })
-    .filter((b) => b.end.getTime() > now.getTime());
+    .filter((b) => b.quantity > 0 && b.end.getTime() > now.getTime());
 }
 
 /** Dampak jika stok alat diubah menjadi `newStock` (Req 12.3). */

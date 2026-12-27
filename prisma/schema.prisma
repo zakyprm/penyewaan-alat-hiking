@@ -34,6 +34,7 @@ enum OrderStatus {
   MENUNGGU_PEMBAYARAN
   DIKONFIRMASI
   DIAMBIL
+  HILANG
   DIKEMBALIKAN
   SELESAI
   DIBATALKAN
@@ -242,6 +243,7 @@ model OrderItem {
   item           Item          @relation(fields: [itemId], references: [id])
   itemName       String // snapshot
   quantity       Int
+  lostQuantity   Int           @default(0)
   pricePerDay    Int // snapshot
   depositPerUnit Int // snapshot
   lineTotal      Int

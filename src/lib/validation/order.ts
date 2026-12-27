@@ -116,6 +116,15 @@ export const returnOrderSchema = z.object({
 });
 export type ReturnOrderInput = z.infer<typeof returnOrderSchema>;
 
+export const reportLossSchema = z.object({
+  orderItemId: idSchema,
+  quantity: z.int().min(1).max(99),
+  previousLostQuantity: z.int().min(0).max(99),
+  amount: rupiahSchema.min(1, "Masukkan biaya penggantian"),
+  note: z.string().trim().min(3, "Jelaskan alasan kehilangan").max(300),
+});
+export type ReportLossInput = z.infer<typeof reportLossSchema>;
+
 export const cancelOrderSchema = z.object({
   reason: z.string().trim().min(3, "Alasan minimal 3 karakter").max(300),
 });

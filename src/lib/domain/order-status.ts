@@ -50,6 +50,7 @@ const TRANSITIONS: Partial<Record<OrderStatus, Partial<Record<OrderStatus, Guard
     },
   },
   DIAMBIL: {
+    HILANG: (c) => (c.actor === "ADMIN" ? ok : "Hanya admin yang dapat mencatat kehilangan."),
     DIKEMBALIKAN: (c) => (c.actor === "ADMIN" ? ok : "Hanya admin yang dapat mencatat pengembalian."),
   },
   DIKEMBALIKAN: {

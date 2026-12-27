@@ -69,7 +69,7 @@ export async function getDashboard(period: DashboardPeriod, now = new Date()): P
       }),
       db.order.groupBy({ by: ["status"], _count: { _all: true } }),
       db.orderItem.aggregate({
-        _sum: { quantity: true },
+        _sum: { quantity: true, lostQuantity: true },
         where: { order: { status: "DIAMBIL" } },
       }),
       db.order.findMany({
@@ -134,7 +134,7 @@ export async function getDashboard(period: DashboardPeriod, now = new Date()): P
       total: (rentalAgg._sum.rentalSubtotal ?? 0) + (fineAgg._sum.amount ?? 0),
     },
     statusCounts,
-    itemsCurrentlyRented: itemsRentedNow._sum.quantity ?? 0,
+    itemsCurrentlyRented: (itemsRentedNow._sum.quantity ?? 0) - (itemsRentedNow._sum.lostQuantity ?? 0),
     pickupsToday,
     returnsToday,
     lateOrders: lateOrders.map(({ id, code, customerName, startAt, endAt }) => ({ id, code, customerName, startAt, endAt })),

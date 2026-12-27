@@ -7,7 +7,7 @@ import { settle, type SettlementResult } from "@/lib/domain/settlement";
 import type { GuaranteeStatus, OrderStatus } from "@/lib/domain/types";
 import { normalizePhone } from "@/lib/validation/common";
 import type { AdminOrderListQuery } from "@/lib/validation/admin-order-query";
-import type { RecordPaymentInput, ReturnOrderInput, WalkInOrderInput } from "@/lib/validation/order";
+import type { RecordPaymentInput, ReportLossInput, ReturnOrderInput, WalkInOrderInput } from "@/lib/validation/order";
 import { db } from "../db";
 import type { SessionUser } from "../session";
 import { getAvailability } from "./availability";
@@ -100,12 +100,12 @@ function rentalPaidOf(order: OrderDetailRow): boolean {
 }
 
 /** Denda yang belum dibayar tunai (belum dikurangi potongan deposit). */
-function netChargesOf(order: OrderDetailRow): number {
+function netChargesOf(order: OrderDetailRow, additionalCharge = 0): number {
   const totalCharges = order.charges.reduce((sum, c) => sum + c.amount, 0);
   const paidCharges = order.payments
     .filter((p) => p.purpose === "DENDA" && p.status === "LUNAS")
     .reduce((sum, p) => sum + p.amount, 0);
-  return Math.max(0, totalCharges - paidCharges);
+  return Math.max(0, totalCharges + additionalCharge - paidCharges);
 }
 
 /**
@@ -115,12 +115,12 @@ function netChargesOf(order: OrderDetailRow): number {
  */
 function outstandingChargesOf(order: OrderDetailRow): number {
   const netCharges = netChargesOf(order);
-  return order.guaranteeType === "DEPOSIT" ? Math.max(0, netCharges - order.depositTotal) : netCharges;
+  return settle(order.guaranteeType, order.depositTotal, netCharges).amountToCollect;
 }
 
 function depositSettledOf(order: OrderDetailRow): boolean {
   if (order.guaranteeType !== "DEPOSIT") return true;
-  if (order.status !== "DIKEMBALIKAN") return false;
+  if (order.status !== "DIKEMBALIKAN" && order.status !== "HILANG") return false;
   const refundDue = Math.max(0, order.depositTotal - netChargesOf(order));
   if (refundDue === 0) return true; // seluruh deposit terpakai untuk denda, tidak ada yang perlu dikembalikan
   return order.payments.some((p) => p.purpose === "REFUND_DEPOSIT" && p.status === "LUNAS");
@@ -168,6 +168,7 @@ function toAdminOrderDetail(order: OrderDetailRow) {
     createdAt: order.createdAt,
     rentalPaid: ctx.rentalPaid,
     outstandingCharges: ctx.outstandingCharges,
+    coveredByDeposit: settle(order.guaranteeType, order.depositTotal, netChargesOf(order)).coveredByDeposit,
     depositSettled: ctx.depositSettled,
     availableActions: availableTransitions(order.status, ctx),
     items: order.items.map((i) => ({
@@ -175,6 +176,7 @@ function toAdminOrderDetail(order: OrderDetailRow) {
       itemId: i.itemId,
       itemName: i.itemName,
       quantity: i.quantity,
+      lostQuantity: i.lostQuantity,
       pricePerDay: i.pricePerDay,
       depositPerUnit: i.depositPerUnit,
       lineTotal: i.lineTotal,
@@ -215,8 +217,11 @@ export async function recordManualPayment(orderId: string, admin: SessionUser, i
         throw new DomainError("VALIDASI_GAGAL", "Nominal harus sesuai total sewa dan deposit.");
       }
     }
+    if (input.purpose === "DENDA" && order.items.some((i) => i.lostQuantity > 0) && input.amount > outstandingChargesOf(order)) {
+      throw new DomainError("VALIDASI_GAGAL", "Nominal melebihi sisa tagihan.");
+    }
     if (input.purpose === "REFUND_DEPOSIT") {
-      if (order.status !== "DIKEMBALIKAN" || !rentalPaidOf(order) || depositSettledOf(order)) {
+      if ((order.status !== "DIKEMBALIKAN" && order.status !== "HILANG") || !rentalPaidOf(order) || depositSettledOf(order)) {
         throw new DomainError("TRANSISI_TIDAK_VALID", "Tidak ada deposit yang dapat dikembalikan.");
       }
       if (input.amount !== order.depositTotal - netChargesOf(order)) {
@@ -325,7 +330,7 @@ export async function returnOrder(orderId: string, admin: SessionUser, input: Re
     assertTransition(order.status, "DIKEMBALIKAN", transitionContext(order));
 
     for (const charge of input.charges) {
-      if (!order.items.some((i) => i.id === charge.orderItemId)) {
+      if (!order.items.some((i) => i.id === charge.orderItemId && i.quantity > i.lostQuantity)) {
         throw new DomainError("VALIDASI_GAGAL", "Alat tidak ditemukan pada pesanan ini.", [
           { path: "charges", message: "orderItemId tidak valid" },
         ]);
@@ -337,7 +342,7 @@ export async function returnOrder(orderId: string, admin: SessionUser, input: Re
       returnedAt,
       graceHours: order.graceHours,
       lateFinePercent: order.lateFinePercent,
-      lines: order.items,
+      lines: order.items.map((i) => ({ pricePerDay: i.pricePerDay, quantity: i.quantity - i.lostQuantity })),
     });
 
     await tx.order.update({ where: { id: orderId }, data: { status: "DIKEMBALIKAN", returnedAt } });
@@ -350,6 +355,55 @@ export async function returnOrder(orderId: string, admin: SessionUser, input: Re
     await tx.orderEvent.create({
       data: { orderId, actorId: admin.id, type: "STATUS_CHANGED", data: { from: order.status, to: "DIKEMBALIKAN", lateDays: fine.lateDays, lateFine: fine.amount, manualCharges: input.charges.length }, createdAt: now },
     });
+  });
+}
+
+/** Catat kehilangan per baris alat. Pesanan tetap DIAMBIL selama ada unit lain yang masih di pelanggan. */
+export async function reportOrderLoss(orderId: string, admin: SessionUser, input: ReportLossInput, now = new Date()) {
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: detailInclude });
+    if (!order) throw new DomainError("TIDAK_DITEMUKAN", "Pesanan tidak ditemukan.");
+    assertTransition(order.status, "HILANG", transitionContext(order));
+
+    const line = order.items.find((i) => i.id === input.orderItemId);
+    if (!line) throw new DomainError("VALIDASI_GAGAL", "Alat tidak ditemukan pada pesanan ini.");
+    if (line.lostQuantity !== input.previousLostQuantity) {
+      throw new DomainError("TRANSISI_TIDAK_VALID", "Jumlah unit hilang sudah berubah. Muat ulang pesanan.");
+    }
+    const lostQuantity = line.lostQuantity + input.quantity;
+    if (lostQuantity > line.quantity) {
+      throw new DomainError("VALIDASI_GAGAL", "Jumlah unit hilang melebihi jumlah unit yang masih disewa.");
+    }
+
+    // UPDATE mengunci baris alat yang juga dipakai untuk memvalidasi stok saat checkout.
+    const stock = await tx.item.updateMany({
+      where: { id: line.itemId, stock: { gte: input.quantity } },
+      data: { stock: { decrement: input.quantity } },
+    });
+    if (stock.count === 0) {
+      throw new DomainError("STOK_TIDAK_CUKUP", "Stok tercatat lebih kecil dari jumlah unit yang hilang. Periksa stok alat.");
+    }
+    await tx.orderItem.update({ where: { id: line.id }, data: { lostQuantity } });
+    await tx.orderCharge.create({
+      data: { orderId, orderItemId: line.id, type: "KEHILANGAN", amount: input.amount, note: input.note, createdById: admin.id, createdAt: now },
+    });
+
+    const allLost = order.items.every((i) => i.quantity === (i.id === line.id ? lostQuantity : i.lostQuantity));
+    const status = allLost ? "HILANG" : "DIAMBIL";
+    await tx.order.update({ where: { id: orderId }, data: { status } });
+
+    const balance = settle(order.guaranteeType, order.depositTotal, netChargesOf(order, input.amount));
+    await tx.orderEvent.create({
+      data: {
+        orderId, actorId: admin.id, type: "ITEM_LOSS_REPORTED", createdAt: now,
+        data: {
+          itemName: line.itemName, quantity: input.quantity, amount: input.amount, note: input.note,
+          status, coveredByDeposit: balance.coveredByDeposit, amountToCollect: balance.amountToCollect,
+        },
+      },
+    });
+    return { status, ...balance };
   });
 }
 
