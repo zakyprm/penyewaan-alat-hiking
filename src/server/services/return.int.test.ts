@@ -206,6 +206,8 @@ describe("reportOrderLoss", () => {
     expect(saved).toMatchObject({ status: "HILANG", returnedAt: null });
     expect(saved.charges).toEqual([expect.objectContaining({ type: "KEHILANGAN", orderItemId: line.id, amount: 500_000 })]);
     expect(await db.item.findUnique({ where: { id: line.itemId } })).toMatchObject({ stock: 2 });
+    const event = await db.orderEvent.findFirstOrThrow({ where: { orderId: order.id, type: "ITEM_LOSS_REPORTED" } });
+    expect(event.data).toMatchObject({ stockBefore: 3, stockAfter: 2 });
     await expect(returnOrder(order.id, ADMIN, { charges: [] }, now)).rejects.toMatchObject({ code: "TRANSISI_TIDAK_VALID" });
 
     await expect(recordManualPayment(order.id, ADMIN, { purpose: "DENDA", channel: "TUNAI", amount: 350_001 }, now))

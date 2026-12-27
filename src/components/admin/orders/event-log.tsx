@@ -19,6 +19,7 @@ const FIELDS: Record<string, string> = {
   status: "Status", source: "Sumber", paymentMethod: "Pembayaran", guaranteeType: "Jaminan",
   from: "Dari", to: "Menjadi", reason: "Alasan", note: "Catatan", channel: "Kanal",
   lateDays: "Hari terlambat", lateFine: "Denda keterlambatan", manualCharges: "Denda tambahan",
+  stockBefore: "Stok fisik sebelumnya", stockAfter: "Stok fisik sesudahnya",
   itemName: "Alat", coveredByDeposit: "Deposit terpakai", amountToCollect: "Sisa tagihan",
   amount: "Jumlah", purpose: "Tujuan", type: "Jenis", quantity: "Jumlah unit",
 };

@@ -377,11 +377,12 @@ export async function reportOrderLoss(orderId: string, admin: SessionUser, input
     }
 
     // UPDATE mengunci baris alat yang juga dipakai untuk memvalidasi stok saat checkout.
-    const stock = await tx.item.updateMany({
+    const [updatedItem] = await tx.item.updateManyAndReturn({
       where: { id: line.itemId, stock: { gte: input.quantity } },
       data: { stock: { decrement: input.quantity } },
+      select: { stock: true },
     });
-    if (stock.count === 0) {
+    if (!updatedItem) {
       throw new DomainError("STOK_TIDAK_CUKUP", "Stok tercatat lebih kecil dari jumlah unit yang hilang. Periksa stok alat.");
     }
     await tx.orderItem.update({ where: { id: line.id }, data: { lostQuantity } });
@@ -399,7 +400,8 @@ export async function reportOrderLoss(orderId: string, admin: SessionUser, input
         orderId, actorId: admin.id, type: "ITEM_LOSS_REPORTED", createdAt: now,
         data: {
           itemName: line.itemName, quantity: input.quantity, amount: input.amount, note: input.note,
-          status, coveredByDeposit: balance.coveredByDeposit, amountToCollect: balance.amountToCollect,
+          status, stockBefore: updatedItem.stock + input.quantity, stockAfter: updatedItem.stock,
+          coveredByDeposit: balance.coveredByDeposit, amountToCollect: balance.amountToCollect,
         },
       },
     });
