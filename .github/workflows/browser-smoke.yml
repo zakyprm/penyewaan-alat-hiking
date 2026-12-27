@@ -1,0 +1,59 @@
+name: Browser smoke checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Customer and admin browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sewa_hiking_e2e_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sewa_hiking_e2e_test?schema=public
+      BETTER_AUTH_SECRET: ci-browser-test-only-secret-not-used-in-deployments-1234
+      BETTER_AUTH_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      E2E_BASE_URL: http://127.0.0.1:3000
+      SEED_ADMIN_EMAIL: browser-admin@example.test
+      SEED_ADMIN_PASSWORD: browser-only-test-password
+      MIDTRANS_IS_PRODUCTION: 'false'
+      MIDTRANS_SERVER_KEY: ''
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npx playwright-core install --with-deps chromium
+      - name: Run browser smoke against isolated dev server
+        run: |
+          npm run dev -- --hostname 127.0.0.1 > /tmp/hiking-next.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node scripts/browser-smoke.mjs
+      - name: Print server log on failure
+        if: failure()
+        run: tail -n 150 /tmp/hiking-next.log || true

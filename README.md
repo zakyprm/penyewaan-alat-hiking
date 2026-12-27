@@ -4,17 +4,37 @@
 
 Aplikasi web penyewaan perlengkapan hiking untuk satu toko yang menghubungkan katalog pelanggan dengan operasional admin. Pelanggan dapat mencari alat, mengecek stok pada tanggal sewa, dan membuat pesanan. Admin dapat mengelola inventaris, transaksi sewa, pengambilan, pengembalian, denda, serta jaminan.
 
-**[Lihat demo web](https://penyewaan-alat-hiking.vercel.app/)** · [Screenshot](#screenshot-hasil-redesign) · [Arsitektur](#arsitektur) · [Hasil pengujian](#pengujian-dan-validasi) · [Setup lokal](#setup-lokal)
+**[Live demo](https://penyewaan-alat-hiking.vercel.app/)** · [Technical highlights](#technical-highlights) · [Screenshot](#screenshot-hasil-redesign) · [Arsitektur](#arsitektur) · [Hasil pengujian](#pengujian-dan-validasi) · [Setup lokal](#setup-lokal)
 
-Demo publik di Vercel menggunakan inventaris contoh. Istilah Production merujuk pada lingkungan deployment utama. Aplikasi masih merupakan proyek demonstrasi teknis dan tidak ditujukan untuk menerima transaksi komersial nyata. Foto referensi dan data simulasi tidak merepresentasikan stok toko sungguhan. Akses admin tidak dipublikasikan. Untuk mencoba alur admin, jalankan proyek secara lokal dengan akun seed milik sendiri.
+Demo publik di Vercel menggunakan inventaris contoh. Gunakan identitas simulasi dan jangan melakukan pembayaran sungguhan. Penanda demo ditampilkan pada katalog, autentikasi, checkout, dan admin. Istilah Production merujuk pada lingkungan deployment utama. Aplikasi masih merupakan proyek demonstrasi teknis dan tidak ditujukan untuk menerima transaksi komersial nyata. Foto referensi dan data simulasi tidak merepresentasikan stok toko sungguhan. Akses admin tidak dipublikasikan. Untuk mencoba alur admin, jalankan proyek secara lokal dengan akun seed milik sendiri.
+
+[![Regression checks](https://github.com/zakyprm/penyewaan-alat-hiking/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/zakyprm/penyewaan-alat-hiking/actions/workflows/regression.yml)
+
+**Next.js · TypeScript · PostgreSQL · Prisma · Vitest · Vercel**
+
+## Technical highlights
+
+| Masalah engineering | Implementasi & bukti |
+|---|---|
+| Double booking ketika beberapa pelanggan memesan stok terakhir | Transaksi PostgreSQL dengan row-level locking terurut (`FOR UPDATE`), pengecekan stok ulang di server. [Integration test 8 pemesanan bersamaan](src/server/services/orders.int.test.ts) memastikan hanya satu pemesanan untuk unit terakhir yang berhasil. |
+| Ketersediaan alat dalam rentang sewa | [Sweep line / peak usage](src/lib/domain/availability.ts) menghitung pemakaian bersamaan, bukan jumlah seluruh pesanan yang beririsan. Termasuk penanganan alat yang belum dikembalikan. |
+| Konsistensi proses sewa | [State machine](src/lib/domain/order-status.ts) untuk pembayaran, pengambilan, pengembalian, pembatalan, denda dan penyelesaian jaminan; harga dan kebijakan disnapshot di pesanan. |
+| Privasi dan akses | [Pemeriksaan sesi dan role di server](src/server/session.ts), [kepemilikan pesanan](src/server/services/customer-orders.ts) dan validasi data. |
+| Business analytics | [KPI dashboard](docs/kpi.md) memisahkan nilai pemesanan, sewa belum lunas, denda tercatat, penerimaan, deposit dan refund menurut dasar waktu yang jelas. |
+| Quality assurance | 306 test lulus pada baseline redesign ([bukti CI](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/51992696986)); regression checks otomatis berjalan pada PR, dengan pengujian dashboard tambahan. |
+
+**Jelajahi desain teknis:** [ERD](docs/data-model.md) · [REST API](docs/api.md) · [Definisi KPI](docs/kpi.md) · [Regression checks](.github/workflows/regression.yml).
 
 ## Screenshot hasil redesign
 
-Tampilan aktual aplikasi pada 27 Desember 2026, dengan desain responsif, tipografi editorial dan palet hijau hutan.
+Tangkapan layar baseline redesign pada 27 Desember 2026. Penanda demo dan pemisahan KPI pada iterasi berikutnya didokumentasikan di bagian Technical highlights.
 
 ### Katalog pelanggan — desktop
 
 ![Katalog alat desktop dengan filter tanggal, kategori, harga, serta foto inventaris contoh](docs/screenshots/katalog-desktop.jpg)
+
+<details>
+<summary>Lihat dashboard admin dan tampilan mobile</summary>
 
 ### Dashboard admin — desktop
 
@@ -39,6 +59,8 @@ Tampilan aktual aplikasi pada 27 Desember 2026, dengan desain responsif, tipogra
 
 *Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka pendapatan di screenshot bukan omzet bisnis nyata. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
 
+</details>
+
 ## Latar belakang
 
 Usaha rental perlu memastikan alat tersedia selama periode sewa, mencatat jaminan dan pembayaran, serta mengetahui status setiap pesanan sampai alat kembali. Proyek ini mengeksplorasi bagaimana alur tersebut dapat dipusatkan dalam satu aplikasi dengan aturan bisnis yang konsisten, antarmuka yang mudah digunakan, dan pemisahan data pengembangan dari data deployment utama.
@@ -60,7 +82,7 @@ Usaha rental perlu memastikan alat tersedia selama periode sewa, mencatat jamina
 | Inventaris admin | Kelola alat, foto, kategori, harga, stok, status aktif, serta visibilitas publik/internal. |
 | Operasional sewa | Pesanan online dan sewa walk-in (termasuk pelanggan tamu dan tambah alat cepat), pencatatan pembayaran, penyerahan dan pengembalian alat. |
 | Denda dan jaminan | Kalkulasi keterlambatan, denda kerusakan/kehilangan, pengembalian deposit, tagih kekurangan atau pengembalian KTP. |
-| Dashboard | Ringkasan pesanan, unit tersewa, jadwal ambil/kembali, pesanan terlambat, pendapatan serta alat terpopuler berdasarkan periode. |
+| Dashboard | Ringkasan pesanan, unit tersewa, jadwal ambil/kembali, pesanan terlambat, nilai pemesanan, penerimaan tercatat, denda, deposit dan alat terpopuler. |
 | Pelanggan dan pengaturan | Pencarian pelanggan, riwayat sewa, total denda, jam operasional, toleransi keterlambatan dan batas waktu pembayaran. |
 
 Alur utama yang telah disimulasikan di lingkungan Preview meliputi pemilihan alat → checkout → pencatatan pembayaran di toko → pengambilan → pengembalian → penyelesaian deposit. Sewa walk-in dan pembatalan pesanan juga diuji di Preview tanpa pembayaran sungguhan.
@@ -134,7 +156,7 @@ Hasil pengujian sebelum merge PR #2 ([GitHub Actions run](https://github.com/zak
 
 Unit test mencakup validasi, kalkulasi harga dan denda, ketersediaan, jaminan, penyelesaian pesanan, transisi status, utilitas serta integrasi pembayaran pada level yang dapat dimock. Integration test mencakup katalog, keranjang, pesanan pelanggan, pembayaran, pesanan admin, pengembalian, sewa manual, pelanggan dan dashboard menggunakan PostgreSQL terisolasi.
 
-Workflow [Regression checks](.github/workflows/regression.yml) menjalankan `npm test`, `npm run typecheck`, dan `npm run test:int` pada pull request menuju `main`. Workflow juga bisa dijalankan secara manual melalui GitHub Actions ketika tersedia. Hasil di atas merupakan snapshot pengujian pada commit tersebut, sehingga status run terkini dapat berbeda.
+Workflow [Regression checks](.github/workflows/regression.yml) menjalankan `npm test`, `npm run typecheck`, dan `npm run test:int` pada pull request menuju `main`. Workflow juga bisa dijalankan secara manual melalui GitHub Actions ketika tersedia. [Browser smoke checks](.github/workflows/browser-smoke.yml) menargetkan alur registrasi, pemesanan/checkout, isolasi pesanan antar pelanggan, pembatasan admin, KPI dan layout mobile pada PostgreSQL sementara yang terpisah. Script tidak boleh dijalankan terhadap deployment publik. Hasil di atas merupakan snapshot pengujian pada commit tersebut, sehingga status run terkini dapat berbeda.
 
 ### Regresi browser dan smoke test
 
