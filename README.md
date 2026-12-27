@@ -8,7 +8,7 @@ Aplikasi web penyewaan perlengkapan hiking untuk satu toko yang menghubungkan ka
 
 Demo publik di Vercel menggunakan inventaris contoh. Gunakan identitas simulasi dan jangan melakukan pembayaran sungguhan. Penanda demo ditampilkan pada katalog, autentikasi, checkout, dan admin. Istilah Production merujuk pada lingkungan deployment utama. Aplikasi masih merupakan proyek demonstrasi teknis dan tidak ditujukan untuk menerima transaksi komersial nyata. Foto referensi dan data simulasi tidak merepresentasikan stok toko sungguhan. Akses admin tidak dipublikasikan. Untuk mencoba alur admin, jalankan proyek secara lokal dengan akun seed milik sendiri.
 
-[![Regression checks](https://github.com/zakyprm/penyewaan-alat-hiking/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/zakyprm/penyewaan-alat-hiking/actions/workflows/regression.yml)
+[Hasil regresi terakhir sebelum merge](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337909) · [Browser smoke test](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337898)
 
 **Next.js · TypeScript · PostgreSQL · Prisma · Vitest · Vercel**
 
@@ -21,13 +21,13 @@ Demo publik di Vercel menggunakan inventaris contoh. Gunakan identitas simulasi 
 | Konsistensi proses sewa | [State machine](src/lib/domain/order-status.ts) untuk pembayaran, pengambilan, pengembalian, pembatalan, denda dan penyelesaian jaminan; harga dan kebijakan disnapshot di pesanan. |
 | Privasi dan akses | [Pemeriksaan sesi dan role di server](src/server/session.ts), [kepemilikan pesanan](src/server/services/customer-orders.ts) dan validasi data. |
 | Business analytics | [KPI dashboard](docs/kpi.md) memisahkan nilai pemesanan, sewa belum lunas, denda tercatat, penerimaan, deposit dan refund menurut dasar waktu yang jelas. |
-| Quality assurance | 306 test lulus pada baseline redesign ([bukti CI](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/51992696986)); regression checks otomatis berjalan pada PR, dengan pengujian dashboard tambahan. |
+| Quality assurance | 308 unit dan integration test lulus pada commit PR #5 `29d5524` ([bukti CI](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337909)); browser smoke test dan type check juga lulus. |
 
 **Jelajahi desain teknis:** [ERD](docs/data-model.md) · [REST API](docs/api.md) · [Definisi KPI](docs/kpi.md) · [Regression checks](.github/workflows/regression.yml).
 
 ## Screenshot hasil redesign
 
-Tangkapan layar baseline redesign pada 27 Desember 2026. Penanda demo dan pemisahan KPI pada iterasi berikutnya didokumentasikan di bagian Technical highlights.
+Katalog menampilkan baseline redesign; dashboard menampilkan KPI terbaru dengan data dummy di Preview. Semua foto dan angka merupakan contoh, bukan transaksi nyata.
 
 ### Katalog pelanggan — desktop
 
@@ -38,7 +38,7 @@ Tangkapan layar baseline redesign pada 27 Desember 2026. Penanda demo dan pemisa
 
 ### Dashboard admin — desktop
 
-![Dashboard admin desktop dengan navigasi sidebar, ringkasan status pesanan, pendapatan simulasi dan alat terpopuler](docs/screenshots/admin-desktop.jpg)
+![Laporan KPI dashboard admin desktop dengan data dummy: nilai pemesanan, penerimaan, denda, dan deposit](docs/screenshots/kpi-desktop.jpg)
 
 ### Tampilan mobile
 
@@ -52,12 +52,12 @@ Tangkapan layar baseline redesign pada 27 Desember 2026. Penanda demo dan pemisa
   <tbody>
     <tr>
       <td align="center" valign="top"><img src="docs/screenshots/katalog-mobile.jpg" width="290" alt="Katalog pelanggan mobile: grid dua kolom, harga sewa, dan tombol filter"></td>
-      <td align="center" valign="top"><img src="docs/screenshots/admin-mobile.jpg" width="290" alt="Dashboard admin mobile: ringkasan pesanan dan laporan periode dalam tata letak satu kolom"></td>
+      <td align="center" valign="top"><img src="docs/screenshots/kpi-mobile.jpg" width="290" alt="Dashboard admin mobile: KPI nilai pemesanan, penerimaan, denda, dan deposit dengan data dummy"></td>
     </tr>
   </tbody>
 </table>
 
-*Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka pendapatan di screenshot bukan omzet bisnis nyata. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
+*Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka penerimaan di screenshot bukan omzet bisnis nyata. Screenshot mobile menyertakan tombol toolbar Preview. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
 
 </details>
 
@@ -144,15 +144,15 @@ flowchart TD
 
 ### Test otomatis
 
-Hasil pengujian sebelum merge PR #2 ([GitHub Actions run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/51992696986), commit `27ec7ca`).
+Hasil pengujian terakhir sebelum merge PR #5 ([regression run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337909) dan [browser smoke run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337898), commit PR `29d5524`). Hasil ini adalah snapshot pada commit PR, bukan klaim bahwa setiap fitur telah diuji.
 
 | Pengujian | Hasil |
 |---|---:|
 | Unit test (17 file) | 196/196 lulus |
-| Integration test PostgreSQL (10 file) | 110/110 lulus |
-| Total | **306/306 lulus** |
+| Integration test PostgreSQL (10 file) | 112/112 lulus |
+| Total | **308/308 lulus** |
 | TypeScript type check | Lulus |
-| Vercel build | Lulus |
+| Browser smoke test pelanggan dan admin | Lulus |
 
 Unit test mencakup validasi, kalkulasi harga dan denda, ketersediaan, jaminan, penyelesaian pesanan, transisi status, utilitas serta integrasi pembayaran pada level yang dapat dimock. Integration test mencakup katalog, keranjang, pesanan pelanggan, pembayaran, pesanan admin, pengembalian, sewa manual, pelanggan dan dashboard menggunakan PostgreSQL terisolasi.
 
@@ -219,7 +219,7 @@ npm run lint
 npm run build
 ```
 
-Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan ke database pengujian yang namanya berakhiran `_test`, sesuai pengaman pada test setup. Jangan arahkan test ke database Preview atau Production. `npm run lint` merupakan pemeriksaan lokal tambahan dan tidak termasuk hasil workflow 306 test di atas.
+Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan ke database pengujian yang namanya berakhiran `_test`, sesuai pengaman pada test setup. Jangan arahkan test ke database Preview atau Production. `npm run lint` merupakan pemeriksaan lokal tambahan dan tidak termasuk hasil workflow 308 test di atas.
 
 ## Deployment demo
 
