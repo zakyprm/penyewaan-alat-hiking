@@ -2,6 +2,7 @@
 
 import { Ban, Clock, IdCard, Loader2, Store, Wallet } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api-client";
+import { toWibLocal } from "@/lib/datetime-local";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { openSnapPayment } from "@/lib/midtrans-snap";
 import type { CustomerOrder } from "@/server/services/customer-orders";
@@ -19,6 +21,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
   const router = useRouter();
   const [paying, setPaying] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const stockSchedule = new URLSearchParams({ start: toWibLocal(order.startAt), end: toWibLocal(order.endAt) });
 
   async function handlePay() {
     setPaying(true);
@@ -87,9 +90,12 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
       )}
 
       <section aria-labelledby="alat-heading" className="border-y bg-card">
-        <h2 id="alat-heading" className="border-b px-4 py-3 font-semibold">
-          Alat
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
+          <h2 id="alat-heading" className="font-semibold">Alat</h2>
+          <Link href={`/alat?${stockSchedule}`} className="text-sm font-medium text-primary underline underline-offset-4">
+            Lihat alat tersedia pada jadwal ini
+          </Link>
+        </div>
         <ul className="divide-y">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 p-4">

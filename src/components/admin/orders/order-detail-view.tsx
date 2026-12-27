@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { GuaranteeStatusBadge, OrderStatusBadge, PaymentStatusBadge } from "@/components/order/status-badge";
 import { OrderTimeline } from "@/components/order/order-timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toWibLocal } from "@/lib/datetime-local";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
 import { ActionButtons } from "./action-buttons";
@@ -15,6 +16,8 @@ const CHANNEL_LABEL: Record<string, string> = { MIDTRANS: "Midtrans", TUNAI: "Tu
 const PAYMENT_STATUS_LABEL: Record<string, string> = { MENUNGGU: "Menunggu", LUNAS: "Lunas", GAGAL: "Gagal", KEDALUWARSA: "Kedaluwarsa" };
 
 export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
+  const stockSchedule = new URLSearchParams({ start: toWibLocal(order.startAt), end: toWibLocal(order.endAt) });
+
   return (
     <div className="grid gap-6">
       <PageHeader
@@ -64,11 +67,14 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
               <CardTitle>Alat</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3">
-              <dl className="grid gap-3 border-b pb-4 text-sm sm:grid-cols-2">
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div><dt className="text-muted-foreground">Waktu ambil</dt><dd className="font-medium">{formatDateTime(order.startAt)}</dd></div>
                 <div><dt className="text-muted-foreground">Batas pengembalian</dt><dd className="font-medium">{formatDateTime(order.endAt)}</dd></div>
               </dl>
-              <ul className="divide-y">
+              <Link href={`/admin/alat?${stockSchedule}`} className="w-fit text-sm font-medium text-primary underline underline-offset-4">
+                Cek stok pada jadwal ini
+              </Link>
+              <ul className="divide-y border-t">
                 {order.items.map((i) => (
                   <li key={i.id} className="grid gap-1 py-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
                     <div>

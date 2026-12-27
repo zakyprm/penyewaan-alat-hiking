@@ -62,13 +62,15 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
           </MobileFilterSheet>
         }
       >
-        {query.window && (
+        {query.window ? (
           <p className="flex items-start gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
             <CalendarRange className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
               Hanya alat yang tersedia {formatDateTime(query.window.start)} sampai {formatDateTime(query.window.end)}.
             </span>
           </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Atur waktu ambil dan kembali di filter untuk melihat stok pada jadwal sewa.</p>
         )}
         {invalidWindow && (
           <p role="alert" className="rounded-lg bg-warning-muted px-3 py-2 text-sm text-warning">
