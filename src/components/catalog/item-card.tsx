@@ -5,7 +5,7 @@ import type { CatalogItem } from "@/server/services/catalog";
 import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 
 /** Kartu alat di katalog (Req 2.5). `query` meneruskan waktu sewa ke halaman detail. */
-export function ItemCard({ item, query }: { item: CatalogItem; query?: string }) {
+export function ItemCard({ item, query, available }: { item: CatalogItem; query?: string; available?: number }) {
   const href = `/alat/${item.slug}${query ? `?${query}` : ""}`;
 
   return (
@@ -29,6 +29,13 @@ export function ItemCard({ item, query }: { item: CatalogItem; query?: string })
       <div className="flex flex-1 flex-col gap-1 pt-3">
         <p className="text-xs text-muted-foreground">{item.categoryName}</p>
         <h3 className="leading-snug font-semibold wrap-anywhere group-hover:underline">{item.name}</h3>
+        {available !== undefined && (
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {query
+              ? `Tersedia ${available} unit untuk jadwal ini`
+              : available > 0 ? `Tersedia ${available} unit sekarang` : "Tidak tersedia sekarang"}
+          </p>
+        )}
         <p className="mt-auto pt-2 text-sm">
           <span className="text-base font-bold text-primary tabular-nums">{formatRupiah(item.pricePerDay)}</span>
           <span className="text-muted-foreground"> / hari</span>

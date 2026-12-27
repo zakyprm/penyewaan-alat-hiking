@@ -1,11 +1,8 @@
-import { CalendarRange, SearchX } from "lucide-react";
+import { CalendarRange } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
-import { ItemCard } from "@/components/catalog/item-card";
+import { LiveCatalog } from "@/components/catalog/live-catalog";
 import { MobileFilterSheet } from "@/components/catalog/mobile-filter-sheet";
-import { Pagination } from "@/components/catalog/pagination";
-import { Button } from "@/components/ui/button";
 import { toWibLocal } from "@/lib/datetime-local";
 import { formatDateTime } from "@/lib/format";
 import { catalogQuerySchema } from "@/lib/validation/catalog-query";
@@ -32,13 +29,6 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
   }
   if (query.sort !== "nama") params.set("sort", query.sort);
 
-  const hrefFor = (page: number) => {
-    const p = new URLSearchParams(params);
-    if (page > 1) p.set("page", String(page));
-    const qs = p.toString();
-    return qs ? `/alat?${qs}` : "/alat";
-  };
-
   const windowParams = query.window
     ? new URLSearchParams({ start: toWibLocal(query.window.start), end: toWibLocal(query.window.end) }).toString()
     : undefined;
@@ -59,21 +49,19 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
         </div>
       </aside>
 
-      <section aria-labelledby="katalog-heading" className="grid min-w-0 content-start gap-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 id="katalog-heading" className="font-serif text-4xl font-bold tracking-tight wrap-anywhere">
-              {categoryName ?? "Katalog alat"}
-            </h1>
-            <p className="mt-1 wrap-anywhere text-sm text-muted-foreground" aria-live="polite">
-              {result.total} alat{query.q ? ` untuk "${query.q}"` : ""}
-            </p>
-          </div>
+      <LiveCatalog
+        initialResult={result}
+        filters={params.toString()}
+        requestedPage={query.page}
+        heading={categoryName ?? "Katalog alat"}
+        search={query.q}
+        windowParams={windowParams}
+        mobileFilters={
           <MobileFilterSheet activeCount={activeCount}>
             <CatalogFilters query={query} categories={categories} idPrefix="m-" stickyActions />
           </MobileFilterSheet>
-        </div>
-
+        }
+      >
         {query.window && (
           <p className="flex items-start gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
             <CalendarRange className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -87,32 +75,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/alat">) 
             Waktu kembali harus setelah waktu ambil. Filter tanggal tidak dipakai.
           </p>
         )}
-
-        {result.items.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-xl bg-card px-4 py-16 text-center ring-1 ring-foreground/10">
-            <SearchX className="size-10 text-muted-foreground" aria-hidden="true" />
-            <p className="font-medium">Tidak ada alat yang cocok</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              {query.window
-                ? "Semua alat yang cocok sudah dipesan pada waktu itu. Coba tanggal lain atau hapus sebagian filter."
-                : "Coba kata kunci lain atau hapus sebagian filter."}
-            </p>
-            <Button asChild variant="outline">
-              <Link href="/alat">Lihat semua alat</Link>
-            </Button>
-          </div>
-        ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
-            {result.items.map((item) => (
-              <li key={item.id} className="grid">
-                <ItemCard item={item} query={windowParams} />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <Pagination page={result.page} totalPages={result.totalPages} hrefFor={hrefFor} />
-      </section>
+      </LiveCatalog>
     </main>
   );
 }
