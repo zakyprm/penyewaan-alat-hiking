@@ -105,6 +105,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
                 <p className="text-sm text-muted-foreground">
                   {formatRupiah(item.pricePerDay)} × {order.rentalDays} hari × {item.quantity}
                 </p>
+                {item.lostQuantity > 0 && <p className="text-sm text-destructive">{item.lostQuantity} unit hilang</p>}
               </div>
               <p className="font-semibold tabular-nums">{formatRupiah(item.lineTotal)}</p>
             </li>
@@ -141,16 +142,20 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
           {order.guaranteeType === "KTP" ? (
             <>
               <IdCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Bawa KTP asli saat mengambil alat. KTP dikembalikan setelah alat kembali dan denda (jika ada) lunas.
+              {order.status === "HILANG"
+                ? "Hubungi toko untuk penyelesaian tagihan kehilangan dan pengembalian KTP."
+                : "Bawa KTP asli saat mengambil alat. KTP dikembalikan setelah alat kembali dan denda (jika ada) lunas."}
             </>
           ) : (
             <>
               <Wallet className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {order.depositRefunded > 0
                 ? `Deposit yang sudah dikembalikan: ${formatRupiah(order.depositRefunded)}.`
-                : order.status === "SELESAI" && order.depositTotal > 0
-                  ? "Deposit telah digunakan untuk membayar denda."
-                  : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
+                : order.status === "HILANG"
+                  ? "Deposit dipakai untuk biaya penggantian. Hubungi toko untuk penyelesaian jaminan."
+                  : order.status === "SELESAI" && order.depositTotal > 0
+                    ? "Deposit telah digunakan untuk membayar denda."
+                    : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
             </>
           )}
         </p>

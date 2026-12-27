@@ -76,6 +76,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
                       <p className="text-muted-foreground">
                         {formatRupiah(i.pricePerDay)} × {order.rentalDays} hari × {i.quantity}
                       </p>
+                      {i.lostQuantity > 0 && <p className="text-destructive">{i.lostQuantity} unit hilang</p>}
                     </div>
                     <p className="font-semibold tabular-nums">{formatRupiah(i.lineTotal)}</p>
                   </li>
@@ -104,7 +105,7 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
         </div>
 
         <div className="grid min-w-0 gap-6">
-          {order.status === "DIKEMBALIKAN" && <SettlementPanel order={order} />}
+          {(order.status === "DIKEMBALIKAN" || order.status === "HILANG") && <SettlementPanel order={order} />}
 
           <Card>
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
@@ -119,8 +120,11 @@ export function AdminOrderDetailView({ order }: { order: AdminOrderDetail }) {
               ) : (
                 <PaymentStatusBadge paid={order.rentalPaid} />
               )}
+              {order.items.some((item) => item.lostQuantity > 0) && order.guaranteeType === "DEPOSIT" && (
+                <p className="text-sm">Deposit terpakai: {formatRupiah(order.coveredByDeposit)}</p>
+              )}
               {order.outstandingCharges > 0 && (
-                <p className="text-sm text-destructive">Denda belum lunas: {formatRupiah(order.outstandingCharges)}</p>
+                <p className="text-sm text-destructive">Sisa tagihan: {formatRupiah(order.outstandingCharges)}</p>
               )}
               {order.payments.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Belum ada pembayaran tercatat.</p>

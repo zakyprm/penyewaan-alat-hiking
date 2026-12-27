@@ -11,6 +11,7 @@ const EVENT_LABEL: Record<string, string> = {
   PAYMENT_AMOUNT_MISMATCH: "Nominal notifikasi tidak sesuai",
   GUARANTEE_RECEIVED: "Jaminan KTP diterima",
   GUARANTEE_RETURNED: "Jaminan KTP dikembalikan",
+  ITEM_LOSS_REPORTED: "Kehilangan alat dicatat",
   CHARGE_ADDED: "Denda ditambahkan",
 };
 
@@ -18,6 +19,7 @@ const FIELDS: Record<string, string> = {
   status: "Status", source: "Sumber", paymentMethod: "Pembayaran", guaranteeType: "Jaminan",
   from: "Dari", to: "Menjadi", reason: "Alasan", note: "Catatan", channel: "Kanal",
   lateDays: "Hari terlambat", lateFine: "Denda keterlambatan", manualCharges: "Denda tambahan",
+  itemName: "Alat", coveredByDeposit: "Deposit terpakai", amountToCollect: "Sisa tagihan",
   amount: "Jumlah", purpose: "Tujuan", type: "Jenis", quantity: "Jumlah unit",
 };
 
@@ -25,13 +27,13 @@ const VALUES: Record<string, string> = {
   TUNAI: "Tunai", TRANSFER: "Transfer", REFUND_DEPOSIT: "Pengembalian deposit", DENDA: "Denda",
   SEWA_DAN_DEPOSIT: "Sewa dan deposit", ONLINE: "Online", WALK_IN: "Langsung di toko", BAYAR_DI_TOKO: "Bayar di toko",
   DEPOSIT: "Deposit uang", KTP: "KTP", DIKONFIRMASI: "Dikonfirmasi", DIAMBIL: "Diambil",
-  DIKEMBALIKAN: "Dikembalikan", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan",
+  DIKEMBALIKAN: "Dikembalikan", HILANG: "Hilang", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan",
   MENUNGGU_PEMBAYARAN: "Menunggu pembayaran",
 };
 
 function describeField(key: string, value: unknown) {
   const label = FIELDS[key] ?? key.replace(/([A-Z])/g, " $1").trim();
-  if (typeof value === "number" && ["amount", "lateFine"].includes(key)) return `${label}: ${formatRupiah(value)}`;
+  if (typeof value === "number" && ["amount", "lateFine", "coveredByDeposit", "amountToCollect"].includes(key)) return `${label}: ${formatRupiah(value)}`;
   const text = typeof value === "string" && Object.hasOwn(VALUES, value) ? VALUES[value] : String(value);
   return `${label}: ${text}`;
 }

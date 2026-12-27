@@ -149,6 +149,7 @@ export async function getCustomerOrder(userId: string, code: string, now = new D
       slug: i.item.slug,
       image: i.item.images[0]?.url ?? null,
       quantity: i.quantity,
+      lostQuantity: i.lostQuantity,
       pricePerDay: i.pricePerDay,
       lineTotal: i.lineTotal,
     })),

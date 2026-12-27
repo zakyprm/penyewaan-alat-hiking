@@ -9,6 +9,7 @@ import { api, errorMessage } from "@/lib/api-client";
 import type { OrderStatus } from "@/lib/domain/types";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
 import { CancelOrderDialog } from "./cancel-order-dialog";
+import { LossDialog } from "./loss-dialog";
 import { ReturnDialog } from "./return-dialog";
 
 /** Tombol aksi status, ditampilkan sesuai `availableActions` dari server (Req 14.3). */
@@ -45,6 +46,10 @@ export function ActionButtons({ order }: { order: AdminOrderDetail }) {
 
   if (order.availableActions.includes("DIKEMBALIKAN")) {
     buttons.push(<ReturnDialog key="return" order={order} />);
+  }
+
+  if (order.availableActions.includes("HILANG")) {
+    buttons.push(<LossDialog key="loss" order={order} />);
   }
 
   if (order.availableActions.includes("DIBATALKAN")) {
