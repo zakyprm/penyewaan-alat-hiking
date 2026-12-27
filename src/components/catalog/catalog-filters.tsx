@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SheetClose } from "@/components/ui/sheet";
 import { toWibLocal } from "@/lib/datetime-local";
 import type { CatalogQuery } from "@/lib/validation/catalog-query";
 
@@ -22,9 +23,16 @@ const selectClass = "h-8 w-full rounded-lg border border-input bg-card px-2 text
  */
 export function CatalogFilters({ query, categories, idPrefix, stickyActions }: Props) {
   const id = (name: string) => `${idPrefix}${name}`;
+  // Buat ulang input saat filter terapan berubah agar nilai awal radio dan select ikut disetel ulang.
+  const formKey = JSON.stringify([query.q, query.start, query.end, query.category, query.minPrice, query.maxPrice, query.sort]);
+  const clearFilters = (
+    <Button asChild variant="outline" className="min-h-11">
+      <Link href="/alat">Hapus filter</Link>
+    </Button>
+  );
 
   return (
-    <form action="/alat" className="grid gap-5" role="search" aria-label="Filter katalog">
+    <form key={formKey} action="/alat" className="grid gap-5" role="search" aria-label="Filter katalog">
       <div className="grid gap-1.5">
         <Label htmlFor={id("q")}>Cari alat</Label>
         <Input id={id("q")} name="q" type="search" placeholder="Misal: tenda" defaultValue={query.q} className="bg-card" />
@@ -126,9 +134,7 @@ export function CatalogFilters({ query, categories, idPrefix, stickyActions }: P
         <Button type="submit" className="min-h-11 flex-1">
           Terapkan
         </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <Link href="/alat">Reset</Link>
-        </Button>
+        {stickyActions ? <SheetClose asChild>{clearFilters}</SheetClose> : clearFilters}
       </div>
     </form>
   );

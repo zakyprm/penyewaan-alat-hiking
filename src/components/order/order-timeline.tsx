@@ -6,6 +6,7 @@ const LABEL: Record<OrderStatus, string> = {
   MENUNGGU_PEMBAYARAN: "Menunggu Bayar",
   DIKONFIRMASI: "Dikonfirmasi",
   DIAMBIL: "Diambil",
+  HILANG: "Hilang",
   DIKEMBALIKAN: "Dikembalikan",
   SELESAI: "Selesai",
   DIBATALKAN: "Dibatalkan",
@@ -17,7 +18,8 @@ const FLOW: OrderStatus[] = ["MENUNGGU_PEMBAYARAN", "DIKONFIRMASI", "DIAMBIL", "
 /** Ringkasan alur status pesanan (Req 9.2). */
 export function OrderTimeline({ status, paymentMethod }: { status: OrderStatus; paymentMethod: "ONLINE" | "BAYAR_DI_TOKO" }) {
   // Bayar di toko tidak pernah "menunggu pembayaran" sebagai status pesanan
-  const steps = paymentMethod === "BAYAR_DI_TOKO" ? FLOW.filter((s) => s !== "MENUNGGU_PEMBAYARAN") : FLOW;
+  const flow: OrderStatus[] = status === "HILANG" ? [...FLOW.slice(0, 3), "HILANG"] : FLOW;
+  const steps = paymentMethod === "BAYAR_DI_TOKO" ? flow.filter((s) => s !== "MENUNGGU_PEMBAYARAN") : flow;
 
   if (status === "DIBATALKAN") {
     return (

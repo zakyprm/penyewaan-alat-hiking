@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
+import { stockRefreshOptions } from "@/lib/stock-refresh-options";
 import { useCart } from "@/lib/cart-store";
 import { parseWibLocal, toWibLocal } from "@/lib/datetime-local";
 import { isDomainError } from "@/lib/domain/errors";
@@ -91,10 +92,10 @@ function BookingForm({ item, openHour, closeHour, initialStart, initialEnd }: Pr
       ),
     enabled: windowReady,
     retry: false,
-    staleTime: 15_000,
+    ...stockRefreshOptions,
   });
 
-  const available = windowReady ? availability.data?.available : undefined;
+  const available = windowReady && !availability.isError ? availability.data?.available : undefined;
   const days = start && end && end > start ? rentalDays(start, end) : null;
   const effectiveQty = available !== undefined ? Math.min(quantity, Math.max(available, 1)) : quantity;
   const canAdd = windowReady && available !== undefined && available >= effectiveQty && effectiveQty >= 1;
@@ -159,7 +160,7 @@ function BookingForm({ item, openHour, closeHour, initialStart, initialEnd }: Pr
             {windowError}
           </p>
         ) : !windowReady ? (
-          <p className="text-muted-foreground">Pilih waktu ambil dan kembali untuk melihat stok.</p>
+          <p className="text-muted-foreground">Cek stok untuk tanggal sewa</p>
         ) : availability.isPending ? (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

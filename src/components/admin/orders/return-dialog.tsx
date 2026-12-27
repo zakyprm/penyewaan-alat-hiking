@@ -20,17 +20,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api, errorMessage } from "@/lib/api-client";
 import { toWibLocal } from "@/lib/datetime-local";
 import { lateFine } from "@/lib/domain/fine";
-import { MANUAL_CHARGE_TYPES, type ManualChargeType } from "@/lib/domain/types";
 import { formatRupiah } from "@/lib/format";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
-
-const CHARGE_TYPE_LABEL: Record<ManualChargeType, string> = { KERUSAKAN: "Kerusakan", KEHILANGAN: "Kehilangan" };
 
 interface ChargeRow {
   key: number;
   /** OrderItem.id (baris pesanan), bukan Item.id */
   orderItemId: string;
-  type: ManualChargeType;
   amount: string;
   note: string;
 }
@@ -45,6 +41,7 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const returnableItems = order.items.filter((item) => item.quantity > item.lostQuantity);
   const returnedAt = new Date(`${returnedAtInput}:00+07:00`);
   const preview = useMemo(() => {
     if (Number.isNaN(returnedAt.getTime())) return null;
@@ -53,12 +50,12 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
       returnedAt,
       graceHours: order.graceHours,
       lateFinePercent: order.lateFinePercent,
-      lines: order.items,
+      lines: order.items.map((item) => ({ pricePerDay: item.pricePerDay, quantity: item.quantity - item.lostQuantity })),
     });
   }, [returnedAtInput, order]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function addCharge() {
-    setCharges((prev) => [...prev, { key: Date.now(), orderItemId: order.items[0]?.id ?? "", type: "KERUSAKAN", amount: "", note: "" }]);
+    setCharges((prev) => [...prev, { key: Date.now(), orderItemId: returnableItems[0]?.id ?? "", amount: "", note: "" }]);
   }
   function updateCharge(key: number, patch: Partial<ChargeRow>) {
     setCharges((prev) => prev.map((c) => (c.key === key ? { ...c, ...patch } : c)));
@@ -81,7 +78,7 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
       await api(`/admin/orders/${order.id}/return`, {
         json: {
           returnedAt: returnedAt.toISOString(),
-          charges: charges.map((c) => ({ type: c.type, orderItemId: c.orderItemId, amount: Number(c.amount), note: c.note.trim() })),
+          charges: charges.map((c) => ({ type: "KERUSAKAN", orderItemId: c.orderItemId, amount: Number(c.amount), note: c.note.trim() })),
         },
       });
       toast.success("Pengembalian tercatat.");
@@ -105,10 +102,15 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Catat pengembalian alat</DialogTitle>
-          <DialogDescription>Denda keterlambatan dihitung otomatis. Tambahkan denda kerusakan/kehilangan jika ada.</DialogDescription>
+          <DialogDescription>Denda keterlambatan dihitung otomatis. Jika ada unit yang hilang, gunakan Tandai Hilang sebelum mencatat pengembalian.</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
+          {order.items.some((item) => item.lostQuantity > 0) && (
+            <ul className="rounded-lg bg-muted p-3 text-sm" aria-label="Unit yang dikembalikan">
+              {returnableItems.map((item) => <li key={item.id}>{item.itemName} ×{item.quantity - item.lostQuantity}</li>)}
+            </ul>
+          )}
           <div className="grid gap-1.5">
             <Label htmlFor={`${ids}-returnedAt`}>Waktu dikembalikan</Label>
             <Input
@@ -134,7 +136,7 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
 
           <div className="grid gap-2">
             <div className="flex items-center justify-between">
-              <Label>Denda kerusakan / kehilangan (opsional)</Label>
+              <Label>Denda kerusakan (opsional)</Label>
               <Button type="button" variant="outline" size="sm" onClick={addCharge}>
                 <Plus aria-hidden="true" />
                 Tambah
@@ -143,41 +145,22 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
 
             {charges.map((c) => (
               <div key={c.key} className="grid gap-2 rounded-lg border p-3">
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="grid gap-1">
-                    <Label htmlFor={`${ids}-item-${c.key}`} className="text-xs font-normal text-muted-foreground">
-                      Alat
-                    </Label>
-                    <Select value={c.orderItemId} onValueChange={(v) => updateCharge(c.key, { orderItemId: v })}>
-                      <SelectTrigger id={`${ids}-item-${c.key}`} className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {order.items.map((i) => (
-                          <SelectItem key={i.id} value={i.id}>
-                            {i.itemName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-1">
-                    <Label htmlFor={`${ids}-type-${c.key}`} className="text-xs font-normal text-muted-foreground">
-                      Jenis
-                    </Label>
-                    <Select value={c.type} onValueChange={(v) => updateCharge(c.key, { type: v as ManualChargeType })}>
-                      <SelectTrigger id={`${ids}-type-${c.key}`} className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {MANUAL_CHARGE_TYPES.map((t) => (
-                          <SelectItem key={t} value={t}>
-                            {CHARGE_TYPE_LABEL[t]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="grid gap-1">
+                  <Label htmlFor={`${ids}-item-${c.key}`} className="text-xs font-normal text-muted-foreground">
+                    Alat
+                  </Label>
+                  <Select value={c.orderItemId} onValueChange={(v) => updateCharge(c.key, { orderItemId: v })}>
+                    <SelectTrigger id={`${ids}-item-${c.key}`} className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {returnableItems.map((i) => (
+                        <SelectItem key={i.id} value={i.id}>
+                          {i.itemName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid grid-cols-[1fr_auto] gap-2">
                   <div className="grid gap-1">
@@ -202,7 +185,7 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
                   <Label htmlFor={`${ids}-note-${c.key}`} className="text-xs font-normal text-muted-foreground">
                     Catatan
                   </Label>
-                  <Input id={`${ids}-note-${c.key}`} placeholder="Jelaskan kerusakan/kehilangan" value={c.note} onChange={(e) => updateCharge(c.key, { note: e.target.value })} />
+                  <Input id={`${ids}-note-${c.key}`} placeholder="Jelaskan kerusakan" value={c.note} onChange={(e) => updateCharge(c.key, { note: e.target.value })} />
                 </div>
               </div>
             ))}

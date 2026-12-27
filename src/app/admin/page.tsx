@@ -17,11 +17,12 @@ const STATUS_LABEL: Record<string, string> = {
   MENUNGGU_PEMBAYARAN: "Menunggu Pembayaran",
   DIKONFIRMASI: "Dikonfirmasi",
   DIAMBIL: "Diambil",
+  HILANG: "Hilang",
   DIKEMBALIKAN: "Dikembalikan",
   SELESAI: "Selesai",
   DIBATALKAN: "Dibatalkan",
 };
-const STATUS_ORDER = ["MENUNGGU_PEMBAYARAN", "DIKONFIRMASI", "DIAMBIL", "DIKEMBALIKAN", "SELESAI", "DIBATALKAN"];
+const STATUS_ORDER = ["MENUNGGU_PEMBAYARAN", "DIKONFIRMASI", "DIAMBIL", "HILANG", "DIKEMBALIKAN", "SELESAI", "DIBATALKAN"];
 
 export default async function AdminDashboardPage({ searchParams }: PageProps<"/admin">) {
   await requireAdminPage();

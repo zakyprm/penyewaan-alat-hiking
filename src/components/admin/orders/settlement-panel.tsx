@@ -14,7 +14,7 @@ import type { AdminOrderDetail } from "@/server/services/admin-orders";
 import type { SettlementPreview } from "@/server/services/admin-orders";
 
 /**
- * Layar penyelesaian jaminan (Req 11.4, 11.5), tampil saat pesanan DIKEMBALIKAN.
+ * Layar penyelesaian jaminan (Req 11.4, 11.5), tampil saat barang dikembalikan atau seluruhnya hilang.
  * Deposit: catat refund sisa atau tagihan kekurangan. KTP: catat denda lunas, lalu kembalikan KTP.
  * Setelah semua syarat terpenuhi, tombol "Selesaikan Pesanan" muncul (availableActions dari server).
  */
@@ -23,7 +23,7 @@ export function SettlementPanel({ order }: { order: AdminOrderDetail }) {
   const [pending, setPending] = useState<string | null>(null);
 
   const preview = useQuery({
-    queryKey: ["settlement", order.id],
+    queryKey: ["settlement", order.id, order.charges.length, order.payments.length],
     queryFn: () => api<SettlementPreview>(`/admin/orders/${order.id}/settlement`),
   });
 
@@ -42,7 +42,7 @@ export function SettlementPanel({ order }: { order: AdminOrderDetail }) {
   const recordRefund = (amount: number) =>
     run("refund", () => api(`/admin/orders/${order.id}/payments`, { json: { purpose: "REFUND_DEPOSIT", channel: "TUNAI", amount } }));
   const recordFineCollected = (amount: number) =>
-    run("denda", () => api(`/admin/orders/${order.id}/payments`, { json: { purpose: "DENDA", channel: "TUNAI", amount, note: "Ditagih saat pengembalian" } }));
+    run("denda", () => api(`/admin/orders/${order.id}/payments`, { json: { purpose: "DENDA", channel: "TUNAI", amount, note: order.status === "HILANG" ? "Pembayaran tagihan kehilangan" : "Ditagih saat pengembalian" } }));
   const returnKtp = () => run("ktp", () => api(`/admin/orders/${order.id}/guarantee`, { json: { action: "RETURN" } }));
   const complete = () => run("complete", () => api(`/admin/orders/${order.id}/complete`, { json: {} }));
 

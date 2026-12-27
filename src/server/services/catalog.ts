@@ -50,7 +50,7 @@ export function toCatalogItem(row: Prisma.ItemGetPayload<{ include: typeof listI
 }
 
 export interface CatalogPage {
-  items: CatalogItem[];
+  items: (CatalogItem & { available: number })[];
   total: number;
   page: number;
   pageSize: number;
@@ -79,21 +79,25 @@ export async function listCatalog(query: CatalogQuery, now = new Date()): Promis
     orderBy,
   });
 
-  // Satu toko: jumlah alat kecil, jadi ketersediaan dihitung untuk semua hasil lalu dipaginasi.
-  if (query.window) {
-    const availability = await getAvailability(
-      rows.map((r) => r.id),
-      query.window,
-      { now },
-    );
-    rows = rows.filter((r) => (availability.get(r.id)?.available ?? 0) >= 1);
+  // Filter tanggal perlu memeriksa seluruh hasil sebelum paginasi.
+  const dateAvailability = query.window
+    ? await getAvailability(rows.map((r) => r.id), query.window, { now })
+    : null;
+  if (dateAvailability) {
+    rows = rows.filter((r) => (dateAvailability.get(r.id)?.available ?? 0) > 0);
   }
 
   const total = rows.length;
   const totalPages = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
   const page = Math.min(query.page, totalPages);
+  const pageRows = rows.slice((page - 1) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE);
+  const availability = dateAvailability ?? await getAvailability(
+    pageRows.map((r) => r.id),
+    { start: now, end: new Date(now.getTime() + 1) },
+    { now },
+  );
   return {
-    items: rows.slice((page - 1) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE).map(toCatalogItem),
+    items: pageRows.map((row) => ({ ...toCatalogItem(row), available: availability.get(row.id)?.available ?? 0 })),
     total,
     page,
     pageSize: CATALOG_PAGE_SIZE,

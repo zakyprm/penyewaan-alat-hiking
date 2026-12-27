@@ -19,6 +19,7 @@ const STATUS_LABEL: Record<string, string> = {
   MENUNGGU_PEMBAYARAN: "Menunggu Pembayaran",
   DIKONFIRMASI: "Dikonfirmasi",
   DIAMBIL: "Diambil",
+  HILANG: "Hilang",
   DIKEMBALIKAN: "Dikembalikan",
   SELESAI: "Selesai",
   DIBATALKAN: "Dibatalkan",

@@ -2,6 +2,7 @@
 
 import { Ban, Clock, IdCard, Loader2, Store, Wallet } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { GearPlate, isSampleImage } from "@/components/catalog/gear-plate";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api-client";
+import { toWibLocal } from "@/lib/datetime-local";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { openSnapPayment } from "@/lib/midtrans-snap";
 import type { CustomerOrder } from "@/server/services/customer-orders";
@@ -19,6 +21,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
   const router = useRouter();
   const [paying, setPaying] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const stockSchedule = new URLSearchParams({ start: toWibLocal(order.startAt), end: toWibLocal(order.endAt) });
 
   async function handlePay() {
     setPaying(true);
@@ -87,9 +90,12 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
       )}
 
       <section aria-labelledby="alat-heading" className="border-y bg-card">
-        <h2 id="alat-heading" className="border-b px-4 py-3 font-semibold">
-          Alat
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
+          <h2 id="alat-heading" className="font-semibold">Alat</h2>
+          <Link href={`/alat?${stockSchedule}`} className="text-sm font-medium text-primary underline underline-offset-4">
+            Lihat alat tersedia pada jadwal ini
+          </Link>
+        </div>
         <ul className="divide-y">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 p-4">
@@ -105,6 +111,7 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
                 <p className="text-sm text-muted-foreground">
                   {formatRupiah(item.pricePerDay)} × {order.rentalDays} hari × {item.quantity}
                 </p>
+                {item.lostQuantity > 0 && <p className="text-sm text-destructive">{item.lostQuantity} unit hilang</p>}
               </div>
               <p className="font-semibold tabular-nums">{formatRupiah(item.lineTotal)}</p>
             </li>
@@ -141,16 +148,20 @@ export function OrderDetail({ order }: { order: CustomerOrder }) {
           {order.guaranteeType === "KTP" ? (
             <>
               <IdCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Bawa KTP asli saat mengambil alat. KTP dikembalikan setelah alat kembali dan denda (jika ada) lunas.
+              {order.status === "HILANG"
+                ? "Hubungi toko untuk penyelesaian tagihan kehilangan dan pengembalian KTP."
+                : "Bawa KTP asli saat mengambil alat. KTP dikembalikan setelah alat kembali dan denda (jika ada) lunas."}
             </>
           ) : (
             <>
               <Wallet className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {order.depositRefunded > 0
                 ? `Deposit yang sudah dikembalikan: ${formatRupiah(order.depositRefunded)}.`
-                : order.status === "SELESAI" && order.depositTotal > 0
-                  ? "Deposit telah digunakan untuk membayar denda."
-                  : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
+                : order.status === "HILANG"
+                  ? "Deposit dipakai untuk biaya penggantian. Hubungi toko untuk penyelesaian jaminan."
+                  : order.status === "SELESAI" && order.depositTotal > 0
+                    ? "Deposit telah digunakan untuk membayar denda."
+                    : "Deposit dikembalikan setelah alat kembali, dikurangi denda (jika ada)."}
             </>
           )}
         </p>
