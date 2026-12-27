@@ -79,7 +79,7 @@ export function ItemPicker({ categories, onAdd, excludeIds }: Props) {
                     <ItemBadges visibility={item.visibility} isActive={item.isActive} allowKtp={item.allowKtp} />
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatRupiah(item.pricePerDay)}/hari · stok {item.stock}
+                    {formatRupiah(item.pricePerDay)}/hari · stok fisik {item.stock}
                   </p>
                 </div>
                 <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

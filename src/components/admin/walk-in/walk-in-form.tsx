@@ -150,7 +150,7 @@ export function WalkInForm({ categories, settings }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{item.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatRupiah(item.pricePerDay)}/hari · stok {item.stock}
+                    {formatRupiah(item.pricePerDay)}/hari · stok fisik {item.stock}
                   </p>
                 </div>
                 <div className="flex items-center rounded-lg border">

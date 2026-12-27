@@ -11,7 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { adminItemListQuerySchema, type AdminItemFilter } from "@/lib/validation/catalog";
+import { db } from "@/server/db";
 import { requireAdminPage } from "@/server/session";
+import { reservedUnits } from "@/server/services/availability";
 import { listCategories } from "@/server/services/categories";
 import { listAdminItems } from "@/server/services/items";
 
@@ -28,6 +30,8 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
   await requireAdminPage();
   const query = adminItemListQuerySchema.parse(await searchParams);
   const [items, categories] = await Promise.all([listAdminItems(query), listCategories()]);
+  const now = new Date();
+  const reserved = await reservedUnits(db, items.map((item) => item.id), { start: now, end: new Date(now.getTime() + 1) }, now);
 
   const hrefFor = (status: AdminItemFilter) => {
     const params = new URLSearchParams();
@@ -42,7 +46,7 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
     <div className="grid gap-6">
       <PageHeader
         title="Alat"
-        description="Alat Publik tampil di katalog. Alat Internal hanya untuk sewa langsung di toko."
+        description="Stok fisik mencakup unit yang sedang disewa. Tersedia sekarang sudah memperhitungkan pesanan aktif. Alat internal hanya untuk sewa langsung di toko."
         actions={
           <Button asChild>
             <Link href="/admin/alat/baru">
@@ -113,45 +117,51 @@ export default async function AdminItemsPage({ searchParams }: PageProps<"/admin
                 <TableHead className="pl-4">Alat</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Harga/hari</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Deposit</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Stok</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Stok fisik</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Tersedia sekarang</TableHead>
                 <TableHead className="hidden pr-4 sm:table-cell">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
-                    <div className="flex items-center gap-3">
-                      <ItemThumb src={item.images[0]} alt={item.name} />
-                      <div className="min-w-0">
-                        <Link href={`/admin/alat/${item.id}`} className="font-semibold hover:underline">
-                          {item.name}
-                        </Link>
-                        <p className="text-xs text-muted-foreground">{item.categoryName}</p>
-                        <p className="hidden text-xs text-muted-foreground sm:block lg:hidden">Deposit {formatRupiah(item.depositPerUnit)}</p>
-                        {/* Di layar kecil, kolom yang disembunyikan pindah ke sini */}
-                        <div className="mt-2 grid gap-1 sm:hidden">
-                          <p className="font-semibold text-primary tabular-nums">{formatRupiah(item.pricePerDay)} / hari</p>
-                          <p className="text-xs text-muted-foreground">
-                            Stok {item.stock} · Deposit {formatRupiah(item.depositPerUnit)}
-                          </p>
-                          <ItemBadges visibility={item.visibility} isActive={item.isActive} allowKtp={item.allowKtp} />
+              {items.map((item) => {
+                const available = item.isActive ? Math.max(0, item.stock - (reserved.get(item.id) ?? 0)) : 0;
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
+                      <div className="flex items-center gap-3">
+                        <ItemThumb src={item.images[0]} alt={item.name} />
+                        <div className="min-w-0">
+                          <Link href={`/admin/alat/${item.id}`} className="font-semibold hover:underline">
+                            {item.name}
+                          </Link>
+                          <p className="text-xs text-muted-foreground">{item.categoryName}</p>
+                          <p className="hidden text-xs text-muted-foreground sm:block lg:hidden">Deposit {formatRupiah(item.depositPerUnit)}</p>
+                          {/* Di layar kecil, kolom yang disembunyikan pindah ke sini */}
+                          <div className="mt-2 grid gap-1 sm:hidden">
+                            <p className="font-semibold text-primary tabular-nums">{formatRupiah(item.pricePerDay)} / hari</p>
+                            <p className="text-xs text-muted-foreground">
+                              Stok fisik {item.stock} · Tersedia sekarang {available}
+                            </p>
+                            <p className="text-xs text-muted-foreground">Deposit {formatRupiah(item.depositPerUnit)}</p>
+                            <ItemBadges visibility={item.visibility} isActive={item.isActive} allowKtp={item.allowKtp} />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">
-                    {formatRupiah(item.pricePerDay)}
-                  </TableCell>
-                  <TableCell className="hidden text-right tabular-nums lg:table-cell">
-                    {formatRupiah(item.depositPerUnit)}
-                  </TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{item.stock}</TableCell>
-                  <TableCell className="hidden pr-4 sm:table-cell">
-                    <ItemBadges visibility={item.visibility} isActive={item.isActive} allowKtp={item.allowKtp} />
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell className="hidden text-right tabular-nums sm:table-cell">
+                      {formatRupiah(item.pricePerDay)}
+                    </TableCell>
+                    <TableCell className="hidden text-right tabular-nums lg:table-cell">
+                      {formatRupiah(item.depositPerUnit)}
+                    </TableCell>
+                    <TableCell className="hidden text-right tabular-nums sm:table-cell">{item.stock}</TableCell>
+                    <TableCell className="hidden text-right tabular-nums sm:table-cell">{available}</TableCell>
+                    <TableCell className="hidden pr-4 sm:table-cell">
+                      <ItemBadges visibility={item.visibility} isActive={item.isActive} allowKtp={item.allowKtp} />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}
