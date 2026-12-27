@@ -6,10 +6,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api-client";
+import { stockRefreshOptions } from "@/lib/stock-refresh-options";
 import type { CatalogPage } from "@/server/services/catalog";
 import { ItemCard } from "./item-card";
 import { Pagination } from "./pagination";
-import { stockRefreshOptions } from "./stock-refresh-options";
 
 interface Props {
   initialResult: CatalogPage;

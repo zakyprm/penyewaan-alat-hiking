@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
-import { stockRefreshOptions } from "./stock-refresh-options";
+import { stockRefreshOptions } from "@/lib/stock-refresh-options";
 import { useCart } from "@/lib/cart-store";
 import { parseWibLocal, toWibLocal } from "@/lib/datetime-local";
 import { isDomainError } from "@/lib/domain/errors";
