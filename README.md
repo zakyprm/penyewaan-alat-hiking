@@ -57,7 +57,7 @@ Katalog menampilkan baseline redesign; dashboard menampilkan KPI terbaru dengan 
   </tbody>
 </table>
 
-*Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka penerimaan di screenshot bukan omzet bisnis nyata. Screenshot mobile menyertakan tombol toolbar Preview. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
+*Katalog menggunakan inventaris contoh pada Production. Dashboard menggunakan data transaksi simulasi pada Preview; angka penerimaan di screenshot bukan omzet bisnis nyata. Foto katalog merupakan referensi hasil AI. Lihat [catatan screenshot](docs/screenshots/README.md) untuk konteks pengambilan gambar.*
 
 </details>
 
