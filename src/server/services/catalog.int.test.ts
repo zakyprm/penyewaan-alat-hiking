@@ -46,7 +46,7 @@ describe("listCatalog (Req 2)", () => {
   it("filter tanggal hanya menampilkan alat yang tersedia minimal 1 unit (Req 2.4)", async () => {
     const full = await createItem({ name: "A Penuh", stock: 1 });
     const free = await createItem({ name: "B Tersedia", stock: 1 });
-    await createOrder({
+    const order = await createOrder({
       source: "ONLINE",
       userId: null,
       customerName: "Budi",
@@ -60,7 +60,15 @@ describe("listCatalog (Req 2)", () => {
     });
 
     const during = await listCatalog(q({ start: "2030-01-13T10:00", end: "2030-01-15T10:00" }), now);
-    expect(during.items.map((i) => i.id)).toEqual([free.id]);
+    expect(during.items).toEqual([expect.objectContaining({ id: free.id, available: 1 })]);
+    await db.payment.create({
+      data: { orderId: order.id, purpose: "SEWA_DAN_DEPOSIT", channel: "TUNAI", amount: order.totalDue, status: "LUNAS" },
+    });
+    const current = await listCatalog(q(), wib("2030-01-13T10:00"));
+    expect(current.items.map(({ id, available }) => ({ id, available }))).toEqual([
+      { id: full.id, available: 0 },
+      { id: free.id, available: 1 },
+    ]);
     const after = await listCatalog(q({ start: "2030-01-14T10:00", end: "2030-01-15T10:00" }), now);
     expect(after.total).toBe(2);
     // Urutan waktu terbalik → filter tanggal diabaikan
