@@ -33,7 +33,7 @@ export function ItemCard({ item, query, available }: { item: CatalogItem; query?
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {query
               ? `Tersedia ${available} unit untuk jadwal ini`
-              : available > 0 ? `Tersedia ${available} unit sekarang` : "Tidak tersedia sekarang"}
+              : "Cek stok untuk tanggal sewa"}
           </p>
         )}
         <p className="mt-auto pt-2 text-sm">

@@ -160,7 +160,7 @@ function BookingForm({ item, openHour, closeHour, initialStart, initialEnd }: Pr
             {windowError}
           </p>
         ) : !windowReady ? (
-          <p className="text-muted-foreground">Pilih waktu ambil dan kembali untuk melihat stok.</p>
+          <p className="text-muted-foreground">Cek stok untuk tanggal sewa</p>
         ) : availability.isPending ? (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
