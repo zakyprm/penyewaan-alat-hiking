@@ -145,7 +145,7 @@ flowchart TD
 
 ### Test otomatis
 
-Hasil audit lokal pada branch pembaruan portofolio. [Regression run PR #10](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52285286203) dan [browser smoke run PR #10](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52285286235) adalah bukti CI sebelum pembaruan dependensi ini; pemeriksaan untuk setiap PR baru dapat dilihat pada tab Checks PR tersebut. Hasil ini berlaku untuk skenario yang diuji, bukan jaminan seluruh fitur bebas masalah.
+Hasil audit lokal pada branch pembaruan portofolio. [Pemeriksaan PR #11](https://github.com/zakyprm/penyewaan-alat-hiking/pull/11/checks) memuat bukti CI setelah pembaruan dependensi ini. Hasil ini berlaku untuk skenario yang diuji, bukan jaminan seluruh fitur bebas masalah.
 
 | Pengujian | Hasil |
 |---|---:|
@@ -154,7 +154,7 @@ Hasil audit lokal pada branch pembaruan portofolio. [Regression run PR #10](http
 | Total | **311/311 lulus** |
 | TypeScript type check | Lulus |
 | Lint dan build lokal (webpack) | Lulus |
-| Browser smoke test pelanggan dan admin pada PR #10 | Lulus |
+| Browser smoke test pelanggan dan admin pada PR #11 | Lulus |
 | Audit dependensi npm | 0 advisory setelah pembaruan paket |
 
 Unit test mencakup validasi, kalkulasi harga dan denda, ketersediaan, jaminan, penyelesaian pesanan, transisi status, utilitas serta integrasi pembayaran pada level yang dapat dimock. Integration test mencakup katalog, keranjang, pesanan pelanggan, pembayaran, pesanan admin, pengembalian, sewa manual, pelanggan dan dashboard menggunakan PostgreSQL terisolasi.
