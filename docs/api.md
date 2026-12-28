@@ -11,8 +11,11 @@ REST Route Handlers berada pada [src/app/api/v1](../src/app/api/v1). Detail kont
 | GET /api/v1/orders/:code | Sesi pelanggan | Detail pesanan sendiri |
 | POST /api/v1/orders | Sesi pelanggan | Checkout, harga dihitung ulang oleh server |
 | GET /api/v1/admin/dashboard | Admin | Ringkasan dashboard dengan query `from`, `to` opsional |
+| POST /api/v1/admin/orders/:id/loss | Admin | Catat unit hilang, biaya penggantian, pemakaian deposit, dan sisa tagihan tanpa mencatat pengembalian |
 
 Format sukses: `{"data": ...}`. Error: `{"error":{"code":"STOK_TIDAK_CUKUP","message":"...","details":...}}`. Endpoint tertutup memakai sesi cookie atau bearer token; error 401 tanpa sesi dan 403 jika bukan admin. Akses ke pesanan milik akun lain ditanggapi seperti tidak ditemukan (404). POST body JSON divalidasi dengan Zod. Waktu filter lokal menggunakan WIB.
+
+`POST /api/v1/admin/orders/:id/loss` menerima `orderItemId`, `quantity`, `previousLostQuantity`, `amount` (Rupiah), dan `note`. Server mengurangi stok fisik sesuai unit hilang dan menyimpan biaya kehilangan. Pesanan berstatus `HILANG` tidak dianggap sudah dikembalikan; kekurangan setelah deposit tetap tercatat sebagai tagihan.
 
 Contoh read-only di local development:
 

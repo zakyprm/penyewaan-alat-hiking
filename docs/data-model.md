@@ -39,6 +39,7 @@ erDiagram
     string orderId FK
     string itemId FK
     int quantity
+    int lostQuantity
     int pricePerDay
     int lineTotal
   }
@@ -55,5 +56,6 @@ erDiagram
 - Sewa online maupun walk-in menggunakan model Order yang sama; userId opsional untuk tamu walk-in.
 - OrderItem dan Order menyimpan snapshot harga/kebijakan untuk mencegah perubahan historis ketika katalog atau pengaturan diperbarui.
 - Payment membedakan sewa dan deposit, denda, serta refund deposit; OrderEvent merekam riwayat aksi.
+- `lostQuantity` mencatat unit yang dinyatakan hilang pada tiap baris pesanan. `OrderCharge` bertipe `KEHILANGAN` menyimpan biaya penggantian; stok fisik berkurang tanpa mengisi waktu pengembalian pesanan.
 - Guarantee tidak menyimpan nomor atau foto KTP.
 - Setting menyimpan kebijakan toko dan OrderCodeCounter membuat nomor urut harian.
