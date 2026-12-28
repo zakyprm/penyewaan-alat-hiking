@@ -7,7 +7,11 @@ function createPrismaClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL belum diatur. Salin .env.example menjadi .env.");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const url = new URL(connectionString);
+  if (url.hostname.endsWith(".neon.tech") && url.searchParams.get("sslmode") === "require") {
+    url.searchParams.set("sslmode", "verify-full");
+  }
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString: url.toString() }) });
 }
 
 // Simpan satu instance di globalThis supaya hot reload saat dev tidak membuka koneksi baru terus.
