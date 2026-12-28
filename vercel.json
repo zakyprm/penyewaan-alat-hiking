@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npx prisma migrate deploy && npm run build; else npm run build; fi",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ] || [ \"$VERCEL_ENV\" = \"preview\" ]; then npx prisma migrate deploy && npm run build; else npm run build; fi",
   "crons": [
     {
       "path": "/api/v1/cron/expire-orders",
