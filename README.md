@@ -21,7 +21,8 @@ Demo publik di Vercel menggunakan inventaris contoh. Gunakan identitas simulasi 
 | Konsistensi proses sewa | [State machine](src/lib/domain/order-status.ts) untuk pembayaran, pengambilan, pengembalian, pembatalan, denda dan penyelesaian jaminan; harga dan kebijakan disnapshot di pesanan. |
 | Privasi dan akses | [Pemeriksaan sesi dan role di server](src/server/session.ts), [kepemilikan pesanan](src/server/services/customer-orders.ts) dan validasi data. |
 | Business analytics | [KPI dashboard](docs/kpi.md) memisahkan nilai pemesanan, sewa belum lunas, denda tercatat, penerimaan, deposit dan refund menurut dasar waktu yang jelas. |
-| Quality assurance | 308 unit dan integration test lulus pada commit PR #5 `29d5524` ([bukti CI](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337909)); browser smoke test dan type check juga lulus. |
+| Barang hilang | [Pencatatan kehilangan](src/server/services/admin-orders.ts) mengurangi stok fisik, memakai deposit untuk menutup biaya, dan mencatat kekurangan tanpa menganggap barang telah dikembalikan. [Tes integrasi](src/server/services/return.int.test.ts) mencakup kehilangan penuh dan sebagian. |
+| Quality assurance | Audit lokal terbaru: 196 unit test dan 115 tes integrasi lulus, typecheck, lint, dan build lulus. [Regression checks](.github/workflows/regression.yml) serta [browser smoke checks](.github/workflows/browser-smoke.yml) berjalan pada PR. |
 
 **Jelajahi desain teknis:** [ERD](docs/data-model.md) · [REST API](docs/api.md) · [Definisi KPI](docs/kpi.md) · [Regression checks](.github/workflows/regression.yml).
 
@@ -81,7 +82,7 @@ Usaha rental perlu memastikan alat tersedia selama periode sewa, mencatat jamina
 | Akun | Registrasi, login, riwayat/detail pesanan sendiri, pembatalan sesuai status, bayar ulang, dan logout. |
 | Inventaris admin | Kelola alat, foto, kategori, harga, stok, status aktif, serta visibilitas publik/internal. |
 | Operasional sewa | Pesanan online dan sewa walk-in (termasuk pelanggan tamu dan tambah alat cepat), pencatatan pembayaran, penyerahan dan pengembalian alat. |
-| Denda dan jaminan | Kalkulasi keterlambatan, denda kerusakan/kehilangan, pengembalian deposit, tagih kekurangan atau pengembalian KTP. |
+| Denda dan jaminan | Kalkulasi keterlambatan, denda kerusakan, Tandai Hilang tanpa mencatat pengembalian, pemotongan deposit, tagih kekurangan, dan pengembalian deposit atau KTP. |
 | Dashboard | Ringkasan pesanan, unit tersewa, jadwal ambil/kembali, pesanan terlambat, nilai pemesanan, penerimaan tercatat, denda, deposit dan alat terpopuler. |
 | Pelanggan dan pengaturan | Pencarian pelanggan, riwayat sewa, total denda, jam operasional, toleransi keterlambatan dan batas waktu pembayaran. |
 
@@ -144,15 +145,17 @@ flowchart TD
 
 ### Test otomatis
 
-Hasil pengujian terakhir sebelum merge PR #5 ([regression run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337909) dan [browser smoke run](https://github.com/zakyprm/penyewaan-alat-hiking/actions/runs/52006337898), commit PR `29d5524`). Hasil ini adalah snapshot pada commit PR, bukan klaim bahwa setiap fitur telah diuji.
+Hasil audit lokal pada branch pembaruan portofolio. [Pemeriksaan PR #11](https://github.com/zakyprm/penyewaan-alat-hiking/pull/11/checks) memuat bukti CI setelah pembaruan dependensi ini. Hasil ini berlaku untuk skenario yang diuji, bukan jaminan seluruh fitur bebas masalah.
 
 | Pengujian | Hasil |
 |---|---:|
 | Unit test (17 file) | 196/196 lulus |
-| Integration test PostgreSQL (10 file) | 112/112 lulus |
-| Total | **308/308 lulus** |
+| Integration test PostgreSQL (10 file) | 115/115 lulus |
+| Total | **311/311 lulus** |
 | TypeScript type check | Lulus |
-| Browser smoke test pelanggan dan admin | Lulus |
+| Lint dan build lokal (webpack) | Lulus |
+| Browser smoke test pelanggan dan admin pada PR #11 | Lulus |
+| Audit dependensi npm | 0 advisory setelah pembaruan paket |
 
 Unit test mencakup validasi, kalkulasi harga dan denda, ketersediaan, jaminan, penyelesaian pesanan, transisi status, utilitas serta integrasi pembayaran pada level yang dapat dimock. Integration test mencakup katalog, keranjang, pesanan pelanggan, pembayaran, pesanan admin, pengembalian, sewa manual, pelanggan dan dashboard menggunakan PostgreSQL terisolasi.
 
@@ -219,7 +222,7 @@ npm run lint
 npm run build
 ```
 
-Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan ke database pengujian yang namanya berakhiran `_test`, sesuai pengaman pada test setup. Jangan arahkan test ke database Preview atau Production. `npm run lint` merupakan pemeriksaan lokal tambahan dan tidak termasuk hasil workflow 308 test di atas.
+Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan ke database pengujian yang namanya berakhiran `_test`, sesuai pengaman pada test setup. Jangan arahkan test ke database Preview atau Production. Build lokal audit ini memakai `npm run build -- --webpack` karena lingkungan pengujian membatasi proses Turbopack; deployment Vercel memakai build default dan diverifikasi melalui PR.
 
 ## Deployment demo
 
@@ -228,7 +231,7 @@ Deployment utama menggunakan Vercel dan Neon. Perubahan melalui branch pengemban
 1. Siapkan PostgreSQL di Neon dan konfigurasi connection string pooled `DATABASE_URL` pada environment Vercel yang sesuai.
 2. Jika memakai foto unggahan, hubungkan Vercel Blob dengan akses Public sesuai konfigurasi project dan `src/server/storage.ts` (OIDC). Foto contoh dalam repository tidak memerlukan Blob.
 3. Isi environment variables berdasarkan [`.env.example`](.env.example), termasuk secret Better Auth dan URL aplikasi yang sesuai dengan lingkungan deployment. Google OAuth, Midtrans dan cron perlu konfigurasi sendiri apabila fitur terkait akan diaktifkan. Midtrans menggunakan mode sandbox secara default; jangan aktifkan pembayaran production untuk demo portofolio.
-4. Terapkan migrasi dengan `npx prisma migrate deploy` hanya setelah memverifikasi database tujuan dan memiliki backup. Jalankan seed hanya pada database demonstrasi yang memang kosong atau sengaja disiapkan untuk data contoh.
+4. Pastikan `DATABASE_URL` Preview dan Production mengarah ke branch database yang berbeda. [`vercel.json`](vercel.json) menjalankan `prisma migrate deploy` sebelum build pada kedua environment. Siapkan backup sebelum migrasi baru; jalankan seed hanya pada database demonstrasi yang memang kosong atau sengaja disiapkan untuk data contoh.
 5. Cron kedaluwarsa pesanan dikonfigurasi di [`vercel.json`](vercel.json). Ketersediaan tetap harus diperiksa melalui aplikasi saat pemesanan.
 
 ## Struktur proyek
