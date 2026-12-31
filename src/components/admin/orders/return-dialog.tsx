@@ -99,19 +99,19 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
           Catat Pengembalian
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden p-0 sm:max-w-lg">
+        <DialogHeader className="shrink-0 px-4 pt-4 pr-12">
           <DialogTitle>Catat pengembalian alat</DialogTitle>
-          <DialogDescription>Denda keterlambatan dihitung otomatis. Jika ada unit yang hilang, gunakan Tandai Hilang sebelum mencatat pengembalian.</DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4">
+        <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1">
+          <DialogDescription>Denda keterlambatan dihitung otomatis. Jika ada unit yang hilang, gunakan Tandai Hilang sebelum mencatat pengembalian.</DialogDescription>
           {order.items.some((item) => item.lostQuantity > 0) && (
             <ul className="rounded-lg bg-muted p-3 text-sm" aria-label="Unit yang dikembalikan">
               {returnableItems.map((item) => <li key={item.id}>{item.itemName} ×{item.quantity - item.lostQuantity}</li>)}
             </ul>
           )}
-          <div className="grid gap-1.5">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
             <Label htmlFor={`${ids}-returnedAt`}>Waktu dikembalikan</Label>
             <Input
               id={`${ids}-returnedAt`}
@@ -134,8 +134,8 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
             </div>
           )}
 
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label>Denda kerusakan (opsional)</Label>
               <Button type="button" variant="outline" size="sm" onClick={addCharge}>
                 <Plus aria-hidden="true" />
@@ -144,26 +144,26 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
             </div>
 
             {charges.map((c) => (
-              <div key={c.key} className="grid gap-2 rounded-lg border p-3">
-                <div className="grid gap-1">
+              <div key={c.key} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-lg border p-3">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
                   <Label htmlFor={`${ids}-item-${c.key}`} className="text-xs font-normal text-muted-foreground">
                     Alat
                   </Label>
                   <Select value={c.orderItemId} onValueChange={(v) => updateCharge(c.key, { orderItemId: v })}>
-                    <SelectTrigger id={`${ids}-item-${c.key}`} className="w-full">
+                    <SelectTrigger id={`${ids}-item-${c.key}`} className="w-full min-w-0 [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:truncate">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent position="popper" className="w-(--radix-select-trigger-width) min-w-0 max-w-(--radix-select-content-available-width)">
                       {returnableItems.map((i) => (
-                        <SelectItem key={i.id} value={i.id}>
+                        <SelectItem key={i.id} value={i.id} className="wrap-anywhere">
                           {i.itemName}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <div className="grid gap-1">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                  <div className="grid min-w-0 gap-1">
                     <Label htmlFor={`${ids}-amount-${c.key}`} className="text-xs font-normal text-muted-foreground">
                       Nominal (Rp)
                     </Label>
@@ -181,7 +181,7 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
                     <Trash2 />
                   </Button>
                 </div>
-                <div className="grid gap-1">
+                <div className="grid min-w-0 gap-1">
                   <Label htmlFor={`${ids}-note-${c.key}`} className="text-xs font-normal text-muted-foreground">
                     Catatan
                   </Label>
@@ -197,11 +197,11 @@ export function ReturnDialog({ order }: { order: AdminOrderDetail }) {
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="mx-0 mb-0 shrink-0">
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Batal
           </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button className="h-auto min-h-8 min-w-0 whitespace-normal py-1.5" onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="animate-spin" aria-hidden="true" />}
             Catat Pengembalian
           </Button>
