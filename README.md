@@ -228,7 +228,7 @@ Periksa `DATABASE_URL_TEST` pada `.env`. Integration test hanya boleh diarahkan 
 
 Deployment utama menggunakan Vercel dan Neon. Perubahan melalui branch pengembangan dan pull request mendapat deployment Preview untuk diperiksa sebelum merge. Gunakan database dan secret berbeda untuk Preview dan Production. Jangan memindahkan akun atau data transaksi simulasi dari Preview ke Production.
 
-1. Siapkan PostgreSQL di Neon dan konfigurasi connection string pooled `DATABASE_URL` pada environment Vercel yang sesuai.
+1. Siapkan PostgreSQL di Neon dan konfigurasi connection string pooled `DATABASE_URL` pada environment Vercel yang sesuai. Prisma CLI memakai koneksi langsung ke Neon untuk migrasi; `DIRECT_URL` dapat diisi jika memakai penyedia database lain yang menyediakan URL migrasi terpisah.
 2. Jika memakai foto unggahan, hubungkan Vercel Blob dengan akses Public sesuai konfigurasi project dan `src/server/storage.ts` (OIDC). Foto contoh dalam repository tidak memerlukan Blob.
 3. Isi environment variables berdasarkan [`.env.example`](.env.example), termasuk secret Better Auth dan URL aplikasi yang sesuai dengan lingkungan deployment. Google OAuth, Midtrans dan cron perlu konfigurasi sendiri apabila fitur terkait akan diaktifkan. Midtrans menggunakan mode sandbox secara default; jangan aktifkan pembayaran production untuk demo portofolio.
 4. Pastikan `DATABASE_URL` Preview dan Production mengarah ke branch database yang berbeda. [`vercel.json`](vercel.json) menjalankan `prisma migrate deploy` sebelum build pada kedua environment. Siapkan backup sebelum migrasi baru; jalankan seed hanya pada database demonstrasi yang memang kosong atau sengaja disiapkan untuk data contoh.
