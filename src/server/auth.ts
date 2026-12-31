@@ -9,6 +9,16 @@ import { db } from "./db";
 
 export const googleAuthEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
+// Preview punya URL deployment dan branch yang berbeda; keduanya perlu dipercaya oleh Better Auth.
+const previewHosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(
+  (host): host is string => Boolean(host),
+);
+const authBaseURL =
+  process.env.BETTER_AUTH_URL ??
+  (process.env.VERCEL_ENV === "preview" && previewHosts.length > 0
+    ? { allowedHosts: previewHosts, protocol: "https" as const }
+    : undefined);
+
 /** Validasi + normalisasi nomor HP dari pendaftaran/ubah profil. */
 function normalizePhoneField(value: unknown): string | null | undefined {
   if (value === undefined) return undefined;
@@ -22,7 +32,7 @@ function normalizePhoneField(value: unknown): string | null | undefined {
 
 export const auth = betterAuth({
   appName: "Sewa Alat Hiking",
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: authBaseURL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(db, { provider: "postgresql" }),
 
