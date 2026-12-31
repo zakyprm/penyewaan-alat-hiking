@@ -13,6 +13,8 @@ import { formatRupiah } from "@/lib/format";
 import type { AdminOrderDetail } from "@/server/services/admin-orders";
 import type { SettlementPreview } from "@/server/services/admin-orders";
 
+const settlementButtonClass = "h-auto min-h-8 min-w-0 whitespace-normal py-1.5";
+
 /**
  * Layar penyelesaian jaminan (Req 11.4, 11.5), tampil saat barang dikembalikan atau seluruhnya hilang.
  * Deposit: catat refund sisa atau tagihan kekurangan. KTP: catat denda lunas, lalu kembalikan KTP.
@@ -66,15 +68,15 @@ export function SettlementPanel({ order }: { order: AdminOrderDetail }) {
         {preview.data && order.guaranteeType === "DEPOSIT" && (
           <div className="grid gap-2">
             {preview.data.refund > 0 && !refundRecorded && (
-              <Button variant="outline" onClick={() => recordRefund(preview.data!.refund)} disabled={pending !== null}>
+              <Button variant="outline" className={settlementButtonClass} onClick={() => recordRefund(preview.data!.refund)} disabled={pending !== null}>
                 {pending === "refund" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
-                Catat Pengembalian {formatRupiah(preview.data.refund)}
+                <span>Catat Pengembalian {formatRupiah(preview.data.refund)}</span>
               </Button>
             )}
             {order.outstandingCharges > 0 && (
-              <Button variant="outline" onClick={() => recordFineCollected(order.outstandingCharges)} disabled={pending !== null}>
+              <Button variant="outline" className={settlementButtonClass} onClick={() => recordFineCollected(order.outstandingCharges)} disabled={pending !== null}>
                 {pending === "denda" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
-                Catat Tagihan Kekurangan Diterima {formatRupiah(order.outstandingCharges)}
+                <span>Catat Tagihan Kekurangan Diterima {formatRupiah(order.outstandingCharges)}</span>
               </Button>
             )}
           </div>
@@ -83,15 +85,15 @@ export function SettlementPanel({ order }: { order: AdminOrderDetail }) {
         {preview.data && order.guaranteeType === "KTP" && (
           <div className="grid gap-2">
             {order.outstandingCharges > 0 && (
-              <Button variant="outline" onClick={() => recordFineCollected(order.outstandingCharges)} disabled={pending !== null}>
+              <Button variant="outline" className={settlementButtonClass} onClick={() => recordFineCollected(order.outstandingCharges)} disabled={pending !== null}>
                 {pending === "denda" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
-                Catat Denda Diterima {formatRupiah(order.outstandingCharges)}
+                <span>Catat Denda Diterima {formatRupiah(order.outstandingCharges)}</span>
               </Button>
             )}
             {order.outstandingCharges === 0 && order.guaranteeStatus === "DITERIMA" && (
-              <Button variant="outline" onClick={returnKtp} disabled={pending !== null}>
+              <Button variant="outline" className={settlementButtonClass} onClick={returnKtp} disabled={pending !== null}>
                 {pending === "ktp" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <IdCard aria-hidden="true" />}
-                Kembalikan KTP ke Pelanggan
+                <span>Kembalikan KTP ke Pelanggan</span>
               </Button>
             )}
           </div>
@@ -110,7 +112,7 @@ export function SettlementPanel({ order }: { order: AdminOrderDetail }) {
 
 function SettlementSummary({ data, guaranteeType }: { data: SettlementPreview; guaranteeType: "DEPOSIT" | "KTP" }) {
   return (
-    <dl className="grid gap-1.5 rounded-lg bg-secondary p-3 text-sm">
+    <dl className="grid gap-1.5 rounded-lg bg-secondary p-3 text-sm [&>div]:flex-wrap [&>div]:gap-y-1 [&_dd]:whitespace-nowrap">
       {guaranteeType === "DEPOSIT" && (
         <div className="flex justify-between gap-2">
           <dt className="text-muted-foreground">Total deposit</dt>

@@ -68,45 +68,49 @@ export function LossDialog({ order }: { order: AdminOrderDetail }) {
           Tandai Hilang
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <form className="grid gap-4" onSubmit={submit}>
-          <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden p-0">
+        <form className="flex min-h-0 min-w-0 flex-col gap-4" onSubmit={submit}>
+          <DialogHeader className="shrink-0 px-4 pt-4 pr-12">
             <DialogTitle>Tandai alat hilang</DialogTitle>
+          </DialogHeader>
+          <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1">
             <DialogDescription>
               Unit yang hilang dikeluarkan dari stok. Deposit yang tersedia dipakai untuk biaya penggantian dan selisihnya menjadi tagihan.
             </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${ids}-item`}>Alat</Label>
-            <Select value={item.id} onValueChange={setSelected} disabled={pending}>
-              <SelectTrigger id={`${ids}-item`} className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {eligibleItems.map((line) => (
-                  <SelectItem key={line.id} value={line.id}>
-                    {line.itemName} ({line.quantity - line.lostQuantity} unit tersisa)
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${ids}-item`}>Alat</Label>
+              <Select value={item.id} onValueChange={setSelected} disabled={pending}>
+                <SelectTrigger id={`${ids}-item`} className="h-auto min-h-8 w-full min-w-0 whitespace-normal text-left [&_[data-slot=select-value]]:line-clamp-none [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:wrap-anywhere">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper" className="w-(--radix-select-trigger-width) min-w-0 max-w-(--radix-select-content-available-width)">
+                  {eligibleItems.map((line) => (
+                    <SelectItem key={line.id} value={line.id} className="wrap-anywhere">
+                      {line.itemName} ({line.quantity - line.lostQuantity} unit tersisa)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${ids}-quantity`}>Jumlah unit hilang</Label>
+              <Input key={item.id} id={`${ids}-quantity`} name="quantity" type="number" min={1}
+                max={item.quantity - item.lostQuantity} defaultValue={1} disabled={pending} required />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${ids}-amount`}>Total biaya penggantian (Rp)</Label>
+              <Input id={`${ids}-amount`} name="amount" type="number" inputMode="numeric" min={1}
+                max={100_000_000} disabled={pending} required />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${ids}-note`}>Alasan kehilangan</Label>
+              <Input id={`${ids}-note`} name="note" minLength={3} maxLength={300} disabled={pending} required />
+            </div>
+            {error && <p role="alert" className="text-destructive">{error}</p>}
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${ids}-quantity`}>Jumlah unit hilang</Label>
-            <Input key={item.id} id={`${ids}-quantity`} name="quantity" type="number" min={1}
-              max={item.quantity - item.lostQuantity} defaultValue={1} disabled={pending} required />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${ids}-amount`}>Total biaya penggantian (Rp)</Label>
-            <Input id={`${ids}-amount`} name="amount" type="number" inputMode="numeric" min={1}
-              max={100_000_000} disabled={pending} required />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${ids}-note`}>Alasan kehilangan</Label>
-            <Input id={`${ids}-note`} name="note" minLength={3} maxLength={300} disabled={pending} required />
-          </div>
-          {error && <p role="alert" className="text-destructive">{error}</p>}
-          <DialogFooter>
+          <DialogFooter className="mx-0 mb-0 shrink-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>Batal</Button>
-            <Button type="submit" variant="destructive" disabled={pending}>
+            <Button type="submit" variant="destructive" className="h-auto min-h-8 min-w-0 whitespace-normal py-1.5" disabled={pending}>
               {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
               Simpan Kehilangan
             </Button>
